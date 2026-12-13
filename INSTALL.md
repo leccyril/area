@@ -38,6 +38,23 @@ Same as (a), with the version set on the last command:
 VERSION=1.0.0 docker compose -f perimeter/compose.yaml up -d --wait
 ```
 
+## (c) Upgrade a running v1.0.0 to v1.1.0
+
+No downtime: one instance is replaced at a time, and the database is changed in steps that both versions
+accept. `perimeter/CR-1.md` explains what each step locks, how to verify it and how to go back.
+
+```sh
+VERSION=1.1.0 MIGRATE_TARGET=4 docker compose -f perimeter/compose.yaml run --rm migrate
+VERSION=1.1.0 docker compose -f perimeter/compose.yaml up -d --no-deps --wait backend-1
+VERSION=1.1.0 docker compose -f perimeter/compose.yaml up -d --no-deps --wait backend-2
+VERSION=1.1.0 docker compose -f perimeter/compose.yaml up -d --no-deps console
+VERSION=1.1.0 docker compose -f perimeter/compose.yaml run --rm migrate backfill
+VERSION=1.1.0 docker compose -f perimeter/compose.yaml run --rm migrate
+```
+
+Check after each step that `docker compose -f perimeter/compose.yaml ps` shows the replaced service healthy.
+The backfill must print `"rowsStillNull":0` before the last command is run.
+
 ## Check, stop, remove
 
 ```sh
