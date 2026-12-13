@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { ApiError, login } from '../api/client';
 import { signIn, useSessionNotice } from '../state/session';
+import { PRODUCT_NAME } from '../brand';
+import { SignInArt } from './SignInArt';
 
 function explainFailure(error: unknown): string {
   if (error instanceof ApiError && error.status === 401) return 'Wrong username or password.';
@@ -36,9 +38,16 @@ export function SignIn() {
 
   return (
     <main className="sign-in">
+      <div className="sign-in-brand">
+        <SignInArt />
+        <div className="sign-in-title">
+          <h1>{PRODUCT_NAME}</h1>
+          <p>Restricted zone monitoring</p>
+        </div>
+      </div>
       <form onSubmit={submit}>
-        <h1>Perimeter</h1>
-        <p className="muted">Operator console. Sign in to continue.</p>
+        <h2>Sign in</h2>
+        <p className="muted">Operator console.</p>
         {notice && <p role="status">{notice}</p>}
         <label htmlFor="username">Username</label>
         <input

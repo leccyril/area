@@ -13,6 +13,11 @@
   --danger: #ff8478;
   --restricted: #ff6b5e;
   --advisory: #f2b84b;
+  --radius: 6px;
+  --radius-small: 4px;
+  --shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-floating: 0 2px 4px rgba(0, 0, 0, 0.5), 0 18px 48px rgba(0, 0, 0, 0.55);
+  --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --mono: ui-monospace, 'Cascadia Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace;
   color-scheme: dark;
@@ -30,7 +35,7 @@ body,
 }
 
 body {
-  background: var(--bg);
+  background: radial-gradient(1200px 700px at 70% -10%, #142235 0%, var(--bg) 60%) fixed;
   color: var(--text);
   font: 13px/1.4 var(--font);
 }
@@ -65,12 +70,26 @@ textarea {
   color: var(--text);
   background: var(--surface-raised);
   border: 1px solid var(--control-border);
-  border-radius: 2px;
+  border-radius: var(--radius-small);
   padding: 3px 8px;
+}
+
+input,
+select,
+textarea {
+  background: #0e141c;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
 button {
   cursor: pointer;
+  background: linear-gradient(#222c3c, #18202c);
+  box-shadow: var(--highlight), 0 1px 2px rgba(0, 0, 0, 0.4);
+  transition: border-color 120ms ease-out, transform 80ms ease-out;
+}
+
+button:active {
+  transform: translateY(1px);
 }
 
 button:hover {
@@ -88,13 +107,15 @@ button[aria-disabled='true'] {
 }
 
 button.primary {
-  background: #1d4f82;
+  background: linear-gradient(#2463a3, #1d4f82);
   border-color: #3d7fc0;
   color: #ffffff;
+  box-shadow: var(--highlight), 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 18px rgba(36, 99, 163, 0.35);
 }
 
 button.link {
   background: none;
+  box-shadow: none;
   border: none;
   padding: 0 2px;
   color: var(--accent);
@@ -153,9 +174,13 @@ table {
   font-variant-numeric: tabular-nums;
 }
 
+tbody tr:hover > td {
+  background: rgba(108, 182, 255, 0.05);
+}
+
 th,
 td {
-  padding: 4px 8px;
+  padding: 5px 8px;
   text-align: left;
   vertical-align: middle;
   border-bottom: 1px solid var(--border);
@@ -182,17 +207,69 @@ caption {
 
 .sign-in {
   display: grid;
-  place-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
   height: 100%;
+}
+
+.sign-in-brand {
+  position: relative;
+  align-self: stretch;
+  justify-self: stretch;
+  overflow: hidden;
+  border-right: 1px solid var(--border);
+}
+
+.sign-in-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sign-in-title {
+  position: absolute;
+  top: 40px;
+  left: 40px;
+}
+
+.sign-in-title h1 {
+  font-size: 30px;
+  letter-spacing: 0.14em;
+}
+
+.sign-in-title p {
+  margin-top: 6px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
 }
 
 .sign-in form {
   display: grid;
   gap: 8px;
-  width: 320px;
-  padding: 24px;
-  background: var(--surface);
+  width: min(360px, calc(100% - 32px));
+  padding: 28px;
+  background: linear-gradient(var(--surface-raised), var(--surface));
   border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--highlight), var(--shadow-floating);
+}
+
+@media (max-width: 760px) {
+  .sign-in {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 180px minmax(0, 1fr);
+  }
+
+  .sign-in-brand {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sign-in-title {
+    top: 20px;
+    left: 20px;
+  }
 }
 
 .sign-in input {
@@ -206,6 +283,18 @@ caption {
 
 /* Console layout */
 
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: 0.1em;
+}
+
+.brand-mark {
+  width: 22px;
+  height: 22px;
+}
+
 .console {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
@@ -217,9 +306,12 @@ caption {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  padding: 6px 12px;
-  background: var(--surface);
+  position: relative;
+  z-index: 2;
+  padding: 8px 14px;
+  background: linear-gradient(var(--surface-raised), var(--surface));
   border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
 }
 
 .top-bar .who {
@@ -241,8 +333,9 @@ caption {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 2px 8px;
+  padding: 2px 10px;
   border: 1px solid var(--border);
+  border-radius: 999px;
   font-weight: 600;
 }
 
@@ -293,8 +386,11 @@ caption {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   min-height: 0;
+  position: relative;
+  z-index: 1;
   background: var(--surface);
   border-left: 1px solid var(--border);
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.35);
 }
 
 .side-views {
@@ -348,6 +444,8 @@ caption {
   min-width: 74px;
   padding: 0 6px;
   border: 1px solid currentColor;
+  border-radius: var(--radius-small);
+  background: color-mix(in srgb, currentColor 12%, transparent);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -412,6 +510,7 @@ caption {
   bottom: 8px;
   padding: 2px 6px;
   background: rgba(10, 14, 19, 0.85);
+  border-radius: var(--radius-small);
   font-family: var(--mono);
   pointer-events: none;
 }
@@ -428,6 +527,8 @@ caption {
   list-style: none;
   background: rgba(18, 24, 33, 0.92);
   border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--highlight), var(--shadow-raised);
   font-size: 12px;
 }
 
@@ -489,6 +590,26 @@ caption {
   color: var(--advisory);
 }
 
+.map .maplibregl-ctrl-group {
+  background: linear-gradient(#222c3c, #18202c);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius);
+  box-shadow: var(--highlight), var(--shadow-raised);
+}
+
+.map .maplibregl-ctrl-group button {
+  background: transparent;
+  box-shadow: none;
+}
+
+.map .maplibregl-ctrl-group button + button {
+  border-top: 1px solid var(--border);
+}
+
+.map .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  filter: invert(1) brightness(1.6);
+}
+
 /* Overlays on the map */
 
 .asset-detail,
@@ -499,6 +620,8 @@ caption {
   overflow: auto;
   background: rgba(18, 24, 33, 0.96);
   border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--highlight), var(--shadow-floating);
 }
 
 .asset-detail {
@@ -550,9 +673,11 @@ dd {
 .resolve-dialog {
   width: min(460px, calc(100vw - 32px));
   padding: 16px;
-  background: var(--surface);
+  background: linear-gradient(var(--surface-raised), var(--surface));
   color: var(--text);
   border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--highlight), var(--shadow-floating);
 }
 
 .resolve-dialog::backdrop {

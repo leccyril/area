@@ -1,3 +1,4 @@
+import { BrandMark, PRODUCT_NAME } from './brand';
 import { useEffect, useState } from 'react';
 import { MapView } from './map/MapView';
 import { SignIn } from './pages/SignIn';
@@ -46,7 +47,10 @@ function Console({ session }: { session: Session }) {
         Skip to alerts
       </a>
       <header className="top-bar">
-        <h1>Perimeter</h1>
+        <h1 className="brand">
+          <BrandMark />
+          {PRODUCT_NAME}
+        </h1>
         <ConnectionBadge />
         <AssetSearch onSelectAsset={setSelectedAssetId} />
         <button
