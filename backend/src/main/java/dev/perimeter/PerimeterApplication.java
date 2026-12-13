@@ -1,6 +1,8 @@
 package dev.perimeter;
 
+import dev.perimeter.infrastructure.migration.BackfillCommand;
 import dev.perimeter.infrastructure.migration.MigrationCommand;
+import dev.perimeter.infrastructure.migration.RollbackCommand;
 import dev.perimeter.infrastructure.migration.SecretsCommand;
 import java.util.TimeZone;
 import org.springframework.boot.SpringApplication;
@@ -13,6 +15,8 @@ public class PerimeterApplication {
 
     private static final String MIGRATE = "migrate";
     private static final String INIT_SECRETS = "init-secrets";
+    private static final String BACKFILL = "backfill";
+    private static final String ROLLBACK = "rollback";
 
     public static void main(String[] args) throws Exception {
         TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
@@ -23,6 +27,14 @@ public class PerimeterApplication {
         }
         if (INIT_SECRETS.equals(command)) {
             SecretsCommand.run(System.getenv());
+            return;
+        }
+        if (BACKFILL.equals(command)) {
+            BackfillCommand.run(System.getenv());
+            return;
+        }
+        if (ROLLBACK.equals(command) && args.length > 1) {
+            RollbackCommand.run(System.getenv(), args[1]);
             return;
         }
         SpringApplication.run(PerimeterApplication.class, args);
