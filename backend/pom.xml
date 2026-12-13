@@ -10,7 +10,7 @@
         <relativePath/>
     </parent>
 
-    <groupId>dev.perimeter</groupId>
+    <groupId>com.area</groupId>
     <artifactId>perimeter-backend</artifactId>
     <version>1.1.0</version>
     <name>perimeter-backend</name>

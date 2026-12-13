@@ -65,7 +65,7 @@ Alert rule:
 ## Architecture
 
 ```
-backend/src/main/java/dev/perimeter/
+backend/src/main/java/com/area/
   core/entity      domain records and the alert state machine (no framework types)
   core/usecase     application services; transaction boundaries live here
   core/port        interfaces the use cases depend on
