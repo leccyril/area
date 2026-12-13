@@ -6,7 +6,7 @@ Instructions given to the AI agent for this repository. It is a sanitised copy o
 ## What this is
 
 A position-feed backend, an operator map console and an offline delivery. Two backend instances share one
-PostgreSQL database behind a load balancer. `api/openapi.yaml` is the authority for request and response shapes.
+PostgreSQL database behind a load balancer. `schema.yaml` is the authority for request and response shapes.
 
 ## Commands
 
