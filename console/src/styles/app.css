@@ -408,9 +408,59 @@ caption {
 }
 
 .console {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   height: 100%;
+}
+
+/* The same red in both themes: white text keeps its contrast on it. */
+.alert-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px;
+  background: #a3261b;
+  color: #ffffff;
+}
+
+.alert-banner svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.alert-banner p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin-right: auto;
+}
+
+.alert-banner-detail {
+  opacity: 0.85;
+}
+
+.alert-banner button,
+.alert-banner button:hover {
+  flex: none;
+  min-height: 30px;
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.7);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.alert-banner button:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.alert-banner :focus-visible {
+  outline-color: #ffffff;
 }
 
 .top-bar {
@@ -536,6 +586,7 @@ caption {
 }
 
 .workspace {
+  flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   position: relative;
@@ -552,7 +603,7 @@ caption {
 .side {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  width: clamp(360px, 36vw, 520px);
+  width: clamp(380px, 34vw, 760px);
   min-height: 0;
   position: relative;
   z-index: 1;
@@ -676,7 +727,12 @@ caption {
 }
 
 .panel-body {
-  overflow: auto;
+  overflow: hidden auto;
+}
+
+.panel-body td,
+.panel-body th {
+  overflow-wrap: anywhere;
 }
 
 .empty,
@@ -1041,8 +1097,9 @@ dd {
   gap: 8px;
 }
 
-/* Narrow side panel: each alert becomes a small card instead of a six-column row. */
-@container side (max-width: 479px) {
+/* The six-column table needs a wide panel; below that each alert is a small card, so the list never
+   scrolls sideways. */
+@container side (max-width: 699px) {
   .alert-table,
   .alert-table tbody {
     display: block;
@@ -1120,10 +1177,6 @@ dd {
     font-size: 14px;
   }
 
-  .console {
-    grid-template-rows: auto minmax(0, 1fr) auto;
-  }
-
   .top-bar {
     gap: 10px;
     padding: 10px 12px;
@@ -1132,6 +1185,10 @@ dd {
 
   .top-bar .brand-logo {
     height: 22px;
+  }
+
+  .alert-banner {
+    padding: 8px 12px;
   }
 
   .top-bar .connection {

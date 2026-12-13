@@ -2,6 +2,7 @@ import { BrandLogo } from './brand';
 import { useEffect, useState } from 'react';
 import { MapView } from './map/MapView';
 import { SignIn } from './pages/SignIn';
+import { AlertBanner } from './panels/AlertBanner';
 import { AlertPanel } from './panels/AlertPanel';
 import { Announcer } from './panels/Announcer';
 import { AssetDetail } from './panels/AssetDetail';
@@ -100,6 +101,7 @@ function Console({ session }: { session: Session }) {
           </button>
         </div>
       </header>
+      <AlertBanner onShowAlerts={() => selectSection('alerts')} />
       <main className="workspace">
         <div className="map-area">
           <MapView selectedAssetId={selectedAssetId} track={detail.track} onSelect={setSelectedAssetId} />
