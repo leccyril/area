@@ -871,7 +871,7 @@ caption {
   position: absolute;
   left: 12px;
   max-height: calc(100% - 24px);
-  overflow: auto;
+  overflow: hidden auto;
   background: var(--overlay-bg);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -880,7 +880,7 @@ caption {
 
 .asset-detail {
   top: 12px;
-  width: min(360px, calc(100% - 24px));
+  width: min(380px, calc(100% - 24px));
 }
 
 .diagnostics {
@@ -891,8 +891,12 @@ caption {
 
 .asset-detail header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 10px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--overlay-bg);
   padding: 10px 14px;
   border-bottom: 1px solid var(--border);
 }
@@ -901,12 +905,95 @@ caption {
   padding: 10px 14px;
 }
 
-.asset-detail dl,
+.asset-detail h2 {
+  font-family: var(--mono);
+  font-size: 16px;
+}
+
+.asset-kind {
+  padding: 1px 9px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.asset-close {
+  display: grid;
+  place-items: center;
+  width: var(--control-height);
+  margin-left: auto;
+  padding: 0;
+  border-color: transparent;
+}
+
+.asset-close svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.asset-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 12px 14px;
+}
+
+.fact {
+  padding: 8px 10px;
+  background: var(--surface-raised);
+  border-radius: var(--radius-small);
+}
+
+.fact-wide {
+  grid-column: 1 / -1;
+}
+
+.fact dt {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Three columns that wrap inside their cell: the panel never scrolls sideways. */
+.asset-detail table {
+  font-size: 12.5px;
+}
+
+.asset-detail th,
+.asset-detail td {
+  padding: 7px 10px;
+  overflow-wrap: anywhere;
+}
+
+.asset-detail th:first-child,
+.asset-detail td:first-child {
+  padding-left: 14px;
+}
+
+.asset-detail td {
+  font-family: var(--mono);
+}
+
+.asset-detail td .muted {
+  font-family: var(--font);
+}
+
+.asset-detail thead th {
+  position: static;
+  background: none;
+}
+
 .diagnostics dl {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 4px 14px;
-  padding: 10px 14px;
 }
 
 .diagnostics dl {
