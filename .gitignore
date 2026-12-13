@@ -1,0 +1,13 @@
+target/
+node_modules/
+dist/
+*.log
+.idea/
+.vscode/
+*.iml
+.env
+secrets/*
+!secrets/.gitkeep
+candidate-pack/
+bundle/
+.claude/
