@@ -42,6 +42,14 @@ logging:
   structured:
     format:
       console: logstash
+    json:
+      rename:
+        "[@timestamp]": timestamp
+        logger_name: logger
+        thread_name: thread
+      exclude:
+        - "@version"
+        - level_value
 
 app:
   instance-id: ${INSTANCE_ID:${HOSTNAME:local}}
