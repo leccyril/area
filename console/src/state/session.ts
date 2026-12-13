@@ -7,7 +7,7 @@ export interface Session {
   expiresAt: number;
 }
 
-const STORAGE_KEY = 'perimeter.session';
+const STORAGE_KEY = 'area.session';
 const listeners = new Set<() => void>();
 
 let session: Session | null = restore();

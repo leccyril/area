@@ -11,7 +11,7 @@ v1.1.0 calls it on insert, a trigger calls it for rows inserted by v1.0.0, the b
 rows, and reads fall back to it while a row is still null. v1.0.0 keeps working after every step, including
 the last one, because the trigger runs before the NOT NULL check.
 
-`C` is `docker compose -f perimeter/compose.yaml`; `PSQL` is `C exec db psql -U perimeter_owner -d perimeter -c`.
+`C` is `docker compose -f area/compose.yaml`; `PSQL` is `C exec db psql -U area_owner -d area -c`.
 
 ## Steps
 
@@ -36,7 +36,7 @@ lock of V5 would be held during the scan of V6. No new index: the filter applies
 | After step | Verify | Roll back |
 |---|---|---|
 | 1 | `PSQL "SELECT version FROM flyway_schema_history ORDER BY installed_rank DESC LIMIT 1"` is `4`. `PSQL "SELECT count(*) FROM report WHERE received_at > now() - interval '1 minute' AND source_type IS NULL"` is `0`: v1.0.0 rows get the value from the trigger. | `VERSION=1.1.0 C run --rm migrate rollback 4` drops trigger, column and functions (catalogue only). |
-| 2, 3 | `C ps`: the instance is `healthy` on `perimeter-backend:1.1.0`. `GET /health` is 200. Error lines: `C logs --since 2m backend-1 \| grep '"level":"ERROR"'` is empty. `GET /api/v1/assets/{id}/track` shows `sourceType`. | `VERSION=1.0.0 C up -d --no-deps --wait backend-1` (then `backend-2`). The schema stays: v1.0.0 runs on it. |
+| 2, 3 | `C ps`: the instance is `healthy` on `area-backend:1.1.0`. `GET /health` is 200. Error lines: `C logs --since 2m backend-1 \| grep '"level":"ERROR"'` is empty. `GET /api/v1/assets/{id}/track` shows `sourceType`. | `VERSION=1.0.0 C up -d --no-deps --wait backend-1` (then `backend-2`). The schema stays: v1.0.0 runs on it. |
 | 4 | The asset detail shows the source type. | `VERSION=1.0.0 C up -d --no-deps console` |
 | 5 | The command prints `rowsStillNull: 0`. | Stop it at any time (Ctrl-C or `docker stop`): each batch is its own transaction, and a new run continues with the rows that are still null. Nothing to undo. |
 | 6 | Schema version is `7`; `PSQL "\d report"` shows `source_type ... not null`. | In reverse order: `migrate rollback 7`, `rollback 6`, `rollback 5`. Each is a catalogue change. |

@@ -3,7 +3,7 @@ package com.area.core.usecase;
 import com.area.core.entity.Alert;
 import com.area.core.entity.AuditEntry;
 import com.area.core.entity.DomainException;
-import com.area.core.entity.ProblemCode;
+import com.area.core.entity.ErrorCode;
 import com.area.core.port.AlertStore;
 import com.area.core.port.AuditStore;
 import java.util.List;
@@ -32,7 +32,7 @@ public class AlertQueryUseCase {
 
     public Alert get(long alertId) {
         return alerts.findById(alertId)
-                .orElseThrow(() -> new DomainException(ProblemCode.NOT_FOUND, "No alert " + alertId));
+                .orElseThrow(() -> new DomainException(ErrorCode.NOT_FOUND, "No alert " + alertId));
     }
 
     public List<Alert> getAll(List<Long> alertIds) {

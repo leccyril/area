@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
 public class IngestMetrics {
 
     private static final Logger LOG = LoggerFactory.getLogger(IngestMetrics.class);
-    private static final String LINES = "perimeter.ingest.lines";
+    private static final String LINES = "area.ingest.lines";
     private static final String OUTCOME = "outcome";
     private static final long SUMMARY_PERIOD_SECONDS = 10;
 
@@ -32,8 +32,8 @@ public class IngestMetrics {
         this.accepted = registry.counter(LINES, OUTCOME, "accepted");
         this.duplicates = registry.counter(LINES, OUTCOME, "duplicate");
         this.rejected = registry.counter(LINES, OUTCOME, "rejected");
-        this.failures = registry.counter("perimeter.ingest.failures");
-        this.batches = registry.timer("perimeter.ingest.batch");
+        this.failures = registry.counter("area.ingest.failures");
+        this.batches = registry.timer("area.ingest.batch");
     }
 
     public BatchResult record(Supplier<BatchResult> ingest) {

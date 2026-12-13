@@ -1,8 +1,5 @@
 package com.area.adapter.outbound.persistence;
 
-import java.sql.Array;
-import java.sql.Connection;
-import java.sql.SQLException;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.function.Function;
@@ -12,15 +9,19 @@ final class SqlArrays {
     private SqlArrays() {
     }
 
-    static <T> Array text(Connection connection, Collection<T> rows, Function<T, String> value) throws SQLException {
-        return connection.createArrayOf("text", rows.stream().map(value).toArray(String[]::new));
+    static <T> String[] text(Collection<T> rows, Function<T, String> value) {
+        return rows.stream().map(value).toArray(String[]::new);
     }
 
-    static <T> Array instants(Connection connection, Collection<T> rows, Function<T, Instant> value) throws SQLException {
-        return text(connection, rows, row -> value.apply(row).toString());
+    static <T> String[] instants(Collection<T> rows, Function<T, Instant> value) {
+        return text(rows, row -> value.apply(row).toString());
     }
 
-    static <T> Array numbers(Connection connection, Collection<T> rows, Function<T, Double> value) throws SQLException {
-        return connection.createArrayOf("float8", rows.stream().map(value).toArray(Double[]::new));
+    static <T> Double[] numbers(Collection<T> rows, Function<T, Double> value) {
+        return rows.stream().map(value).toArray(Double[]::new);
+    }
+
+    static <T> Integer[] integers(Collection<T> rows, Function<T, Integer> value) {
+        return rows.stream().map(value).toArray(Integer[]::new);
     }
 }

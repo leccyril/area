@@ -11,12 +11,13 @@
     </parent>
 
     <groupId>com.area</groupId>
-    <artifactId>perimeter-backend</artifactId>
+    <artifactId>area-backend</artifactId>
     <version>1.1.0</version>
-    <name>perimeter-backend</name>
+    <name>area-backend</name>
 
     <properties>
         <java.version>21</java.version>
+        <openapi-generator.version>7.26.0</openapi-generator.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
@@ -27,7 +28,12 @@
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-jdbc</artifactId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <!-- Annotations only, for the classes generated from the contract. No validator runs. -->
+        <dependency>
+            <groupId>jakarta.validation</groupId>
+            <artifactId>jakarta.validation-api</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -76,11 +82,62 @@
     </dependencies>
 
     <build>
-        <finalName>perimeter-backend</finalName>
+        <finalName>area-backend</finalName>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>org.openapitools</groupId>
+                <artifactId>openapi-generator-maven-plugin</artifactId>
+                <version>${openapi-generator.version}</version>
+                <executions>
+                    <execution>
+                        <id>contract-models</id>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                        <configuration>
+                            <inputSpec>${project.basedir}/src/main/resources/schema.yaml</inputSpec>
+                            <generatorName>spring</generatorName>
+                            <!-- The supplied contract is fixed and has one unquoted comma in the description of
+                                 AuditEntry.actor, which strict validation refuses. The schemas are read correctly. -->
+                            <skipValidateSpec>true</skipValidateSpec>
+                            <modelPackage>com.area.adapter.inbound.rest.contract</modelPackage>
+                            <modelNameSuffix>Dto</modelNameSuffix>
+                            <generateApis>false</generateApis>
+                            <generateSupportingFiles>false</generateSupportingFiles>
+                            <generateModelTests>false</generateModelTests>
+                            <generateModelDocumentation>false</generateModelDocumentation>
+                            <inlineSchemaNameMappings>
+                                <inlineSchemaNameMapping>_health_get_200_response=Health</inlineSchemaNameMapping>
+                                <inlineSchemaNameMapping>_api_v1_assets_get_200_response=AssetPage</inlineSchemaNameMapping>
+                                <inlineSchemaNameMapping>_api_v1_assets__assetId__track_get_200_response=TrackPage</inlineSchemaNameMapping>
+                                <inlineSchemaNameMapping>_api_v1_alerts_get_200_response=AlertPage</inlineSchemaNameMapping>
+                                <inlineSchemaNameMapping>_api_v1_alerts__alertId__audit_get_200_response=AuditPage</inlineSchemaNameMapping>
+                                <inlineSchemaNameMapping>_api_v1_alerts__alertId__resolve_post_request=ResolveRequest</inlineSchemaNameMapping>
+                                <inlineSchemaNameMapping>LoginResponse_user=LoginUser</inlineSchemaNameMapping>
+                                <inlineSchemaNameMapping>BatchResult_rejections_inner=BatchRejection</inlineSchemaNameMapping>
+                                <inlineSchemaNameMapping>Stats_alerts=AlertCounts</inlineSchemaNameMapping>
+                            </inlineSchemaNameMappings>
+                            <typeMappings>
+                                <typeMapping>DateTime=String</typeMapping>
+                                <typeMapping>number=Double</typeMapping>
+                                <typeMapping>integer=Long</typeMapping>
+                            </typeMappings>
+                            <configOptions>
+                                <useSpringBoot3>true</useSpringBoot3>
+                                <useJakartaEe>true</useJakartaEe>
+                                <openApiNullable>false</openApiNullable>
+                                <useBeanValidation>false</useBeanValidation>
+                                <documentationProvider>none</documentationProvider>
+                                <annotationLibrary>none</annotationLibrary>
+                                <hideGenerationTimestamp>true</hideGenerationTimestamp>
+                            </configOptions>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

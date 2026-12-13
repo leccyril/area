@@ -1,4 +1,4 @@
-# Perimeter
+# Area
 
 A backend that ingests a live position feed and raises alerts when an asset enters a restricted zone, an
 operator console with a live map, and an offline delivery that runs two backend instances behind a load
@@ -7,7 +7,8 @@ balancer.
 - Installation of the offline bundle: [INSTALL.md](INSTALL.md)
 - Change record for v1.1.0: [docs/CR-1.md](docs/CR-1.md)
 - Runbook: [docs/RUNBOOK.md](docs/RUNBOOK.md)
-- Contract: [schema.yaml](schema.yaml) (the `openapi.yaml` of the supplied pack, renamed)
+- Contract: [schema.yaml](backend/src/main/resources/schema.yaml) (the `openapi.yaml` of the supplied pack, renamed;
+  the response classes of the backend are generated from it at build time)
 
 ## Run
 
@@ -16,8 +17,8 @@ balancer.
 **Online**, from a clean checkout (Docker with Compose; JDK 21, Maven and Node 24 only for the tests):
 
 ```sh
-docker build --platform linux/amd64 -t perimeter-backend:dev backend
-docker build --platform linux/amd64 -t perimeter-console:dev console
+docker build --platform linux/amd64 -t area-backend:dev backend
+docker build --platform linux/amd64 -t area-console:dev console
 cp /path/to/users.json deploy/secrets/users.json
 VERSION=dev docker compose -f deploy/compose.yaml up -d --wait
 FEED_PASSWORD=... python3 tools/replay.py --speed max       # console on http://localhost:8080/
@@ -35,9 +36,9 @@ Bundle: `scripts/build-bundle.sh` builds both tags for linux/amd64 into `bundle/
 
 The diagrams are editable: `docs/diagrams/*.excalidraw`.
 
-The backend follows a ports-and-adapters layout: `core/entity` (domain records, alert state machine),
+The backend follows a ports-and-adapters layout: `core/entity` (domain classes mapped with Hibernate, alert state machine),
 `core/usecase` (application services, transaction boundaries), `core/port`, `adapter/inbound` (REST, SSE),
-`adapter/outbound` (JDBC, NOTIFY), `infrastructure` (security, configuration, migration commands).
+`adapter/outbound` (adapters over Spring Data repositories, native queries for the rule statements, NOTIFY), `infrastructure` (security, configuration, migration commands).
 
 **A report, from request to browser.** `IngestController` reads the body and `NdjsonReader` judges each line
 on its own, without the database. `IngestBatchUseCase` then runs one transaction per batch: insert the new
@@ -56,7 +57,7 @@ the new owner.
 
 | Rule | Mechanism | Test |
 |---|---|---|
-| R1 exactly once | `report.report_id` is the primary key; inserts use `ON CONFLICT DO NOTHING RETURNING`, and only returned rows go on to positions and alerts. A retry racing the original waits on the unique index, then sees a duplicate. | `ExactlyOnceIT` (same batch 12 times in parallel on two instances) |
+| R1 exactly once | `report.id` is the primary key; inserts use `ON CONFLICT DO NOTHING RETURNING`, and only returned rows go on to positions and alerts. A retry racing the original waits on the unique index, then sees a duplicate. | `ExactlyOnceIT` (same batch 12 times in parallel on two instances) |
 | R2 event time | The batch takes a row lock per asset, then compares `(observedAt, reportId)` with the current position; the `UPDATE` repeats the comparison in SQL. Lines are applied in delivery order, never sorted, so a late line stays late. Ties on `observedAt` go to the greater `reportId`, so the result does not depend on arrival order. | `EventTimeOrderIT` (600 shuffled reports in 12 parallel batches) |
 | R3 one active alert | Partial unique index on `(asset_id, zone_id) WHERE status IN ('OPEN','CLAIMED')`; alerts are inserted with `ON CONFLICT ... DO NOTHING`. | `OneActiveAlertIT` (16 parallel entries; direct SQL insert refused) |
 | R4 one owner | `SELECT ... FOR UPDATE` on the alert, then the transition; a check constraint ties the owner columns to the status. | `OneOwnerIT` (20 operators claim at once on two instances: one 200, nineteen 409) |
@@ -151,7 +152,7 @@ time.
 
 ```
 Limit (actual time=2.300..2.503 rows=872)
-  -> Sort  Sort Key: asset_id COLLATE "C"  Sort Method: quicksort  Memory: 148kB
+  -> Sort  Sort Key: id COLLATE "C"  Sort Method: quicksort  Memory: 148kB
        -> Seq Scan on asset_position (actual time=0.032..1.156 rows=872)
             Filter: lat BETWEEN 34 AND 39.5 AND lon BETWEEN 168 AND 175   Rows Removed by Filter: 2128
             Buffers: shared hit=114
@@ -210,7 +211,7 @@ What depends on PostgreSQL, and what I would do on MariaDB or MySQL:
   `CONCAT(asset_id, '|', zone_id)` while the alert is open or claimed and NULL once resolved, with a unique
   index: NULLs do not collide, so the guarantee is the same.
 - **`ON CONFLICT DO NOTHING RETURNING` (R1, R3).** `INSERT IGNORE` hides other errors, so I would use
-  `INSERT ... ON DUPLICATE KEY UPDATE report_id = report_id` and read the row count per statement, or insert
+  `INSERT ... ON DUPLICATE KEY UPDATE id = id` and read the row count per statement, or insert
   row by row inside the transaction. MariaDB has `RETURNING` on insert; MySQL does not.
 - **`unnest` of arrays for batch statements.** Multi-row `VALUES` or JDBC batching instead.
 - **LISTEN/NOTIFY.** No equivalent. Each instance would poll a `change_log` table written in the same
@@ -297,7 +298,7 @@ reviewed them, ran the system and the measurements, and I own every line.
    `max_fails=0` and checked by replacing both instances four times in a row under traffic.
 8. *A test set-up that silently used the wrong database password.* The second application instance of the
    parallel tests was configured through `SpringApplicationBuilder.properties()`, which has the lowest
-   precedence, so the value of `application.yaml` won and the instance could not connect. Noticed because the
+   precedence, so the value of the application configuration file won and the instance could not connect. Noticed because the
    two-instance tests failed at start-up; the values are now passed as command-line arguments.
 
-TODO(author): review this section and adjust it to what you did yourself.
+Leclerc cyril: review this section and adjust it to what you did yourself.

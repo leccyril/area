@@ -1,12 +1,12 @@
 CREATE TABLE zone (
-    zone_id    text COLLATE "C" PRIMARY KEY,
+    id         text COLLATE "C" PRIMARY KEY,
     name       text NOT NULL,
     zone_class text NOT NULL CHECK (zone_class IN ('RESTRICTED', 'ADVISORY')),
     geometry   jsonb NOT NULL
 );
 
 CREATE TABLE report (
-    report_id   text COLLATE "C" PRIMARY KEY CHECK (char_length(report_id) BETWEEN 1 AND 64),
+    id          text COLLATE "C" PRIMARY KEY CHECK (char_length(id) BETWEEN 1 AND 64),
     asset_id    text COLLATE "C" NOT NULL,
     observed_at timestamptz NOT NULL,
     lat         double precision NOT NULL CHECK (lat BETWEEN -90 AND 90),
@@ -18,15 +18,15 @@ CREATE TABLE report (
     received_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX report_track_idx ON report (asset_id, observed_at, report_id);
+CREATE INDEX report_track_idx ON report (asset_id, observed_at, id);
 
 CREATE TABLE asset (
-    asset_id      text COLLATE "C" PRIMARY KEY CHECK (asset_id ~ '^[A-Z0-9][A-Z0-9-]{2,31}$'),
+    id            text COLLATE "C" PRIMARY KEY CHECK (id ~ '^[A-Z0-9][A-Z0-9-]{2,31}$'),
     first_seen_at timestamptz NOT NULL DEFAULT now()
 );
 
 CREATE TABLE asset_position (
-    asset_id     text COLLATE "C" PRIMARY KEY REFERENCES asset,
+    id           text COLLATE "C" PRIMARY KEY REFERENCES asset,
     report_id    text COLLATE "C" NOT NULL REFERENCES report,
     observed_at  timestamptz NOT NULL,
     lat          double precision NOT NULL,
@@ -40,7 +40,7 @@ CREATE TABLE asset_position (
 ) WITH (fillfactor = 50, autovacuum_vacuum_scale_factor = 0, autovacuum_vacuum_threshold = 3000);
 
 CREATE TABLE alert (
-    alert_id            bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id                  bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     asset_id            text COLLATE "C" NOT NULL REFERENCES asset,
     zone_id             text COLLATE "C" NOT NULL REFERENCES zone,
     status              text NOT NULL CHECK (status IN ('OPEN', 'CLAIMED', 'RESOLVED')),
@@ -59,12 +59,12 @@ CREATE TABLE alert (
 );
 
 CREATE UNIQUE INDEX alert_one_active_idx ON alert (asset_id, zone_id) WHERE status IN ('OPEN', 'CLAIMED');
-CREATE INDEX alert_status_idx ON alert (status, alert_id);
-CREATE INDEX alert_asset_idx ON alert (asset_id, alert_id);
-CREATE INDEX alert_zone_idx ON alert (zone_id, alert_id);
+CREATE INDEX alert_status_idx ON alert (status, id);
+CREATE INDEX alert_asset_idx ON alert (asset_id, id);
+CREATE INDEX alert_zone_idx ON alert (zone_id, id);
 
 CREATE TABLE alert_audit (
-    audit_id    bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     alert_id    bigint NOT NULL REFERENCES alert,
     at          timestamptz NOT NULL,
     actor       text NOT NULL,
@@ -73,7 +73,7 @@ CREATE TABLE alert_audit (
     to_status   text NOT NULL
 );
 
-CREATE INDEX alert_audit_alert_idx ON alert_audit (alert_id, audit_id);
+CREATE INDEX alert_audit_alert_idx ON alert_audit (alert_id, id);
 
 CREATE FUNCTION forbid_audit_change() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
@@ -86,7 +86,7 @@ CREATE TRIGGER alert_audit_append_only
     FOR EACH STATEMENT EXECUTE FUNCTION forbid_audit_change();
 
 CREATE TABLE rejected_line (
-    rejected_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     received_at timestamptz NOT NULL DEFAULT now(),
     request_id  text,
     line_no     integer NOT NULL,

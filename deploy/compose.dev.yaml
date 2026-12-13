@@ -1,0 +1,6 @@
+# Development only: publishes the database on the loopback interface so a backend started from the IDE can
+# reach it. Never part of a delivery; use it as a second -f file next to compose.yaml.
+services:
+  db:
+    ports:
+      - "127.0.0.1:${DEV_DB_PORT:-5433}:5432"

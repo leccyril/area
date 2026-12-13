@@ -25,6 +25,10 @@ export function allPositions(): IterableIterator<AssetPosition> {
   return positions.values();
 }
 
+export function allAssetIds(): IterableIterator<string> {
+  return positions.keys();
+}
+
 export function positionCount(): number {
   return positions.size;
 }

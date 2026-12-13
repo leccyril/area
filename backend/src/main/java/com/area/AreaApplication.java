@@ -11,7 +11,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication
 @EnableScheduling
-public class PerimeterApplication {
+public class AreaApplication {
 
     private static final String MIGRATE = "migrate";
     private static final String INIT_SECRETS = "init-secrets";
@@ -37,6 +37,6 @@ public class PerimeterApplication {
             RollbackCommand.run(System.getenv(), args[1]);
             return;
         }
-        SpringApplication.run(PerimeterApplication.class, args);
+        SpringApplication.run(AreaApplication.class, args);
     }
 }

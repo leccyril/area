@@ -1,6 +1,6 @@
 package com.area.infrastructure.security;
 
-import com.area.core.entity.ProblemCode;
+import com.area.core.entity.ErrorCode;
 import com.area.core.entity.Role;
 import java.util.List;
 import org.springframework.context.annotation.Bean;
@@ -34,14 +34,14 @@ public class SecurityConfiguration {
                 .oauth2ResourceServer(server -> server
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(roleConverter()))
                         .authenticationEntryPoint((request, response, failure) -> problems.write(
-                                request, response, ProblemCode.UNAUTHENTICATED, "A valid bearer token is required"))
+                                request, response, ErrorCode.UNAUTHENTICATED, "A valid bearer token is required"))
                         .accessDeniedHandler((request, response, denied) -> problems.write(
-                                request, response, ProblemCode.FORBIDDEN, "Your role may not call this endpoint")))
+                                request, response, ErrorCode.FORBIDDEN, "Your role may not call this endpoint")))
                 .exceptionHandling(handling -> handling
                         .authenticationEntryPoint((request, response, failure) -> problems.write(
-                                request, response, ProblemCode.UNAUTHENTICATED, "A valid bearer token is required"))
+                                request, response, ErrorCode.UNAUTHENTICATED, "A valid bearer token is required"))
                         .accessDeniedHandler((request, response, denied) -> problems.write(
-                                request, response, ProblemCode.FORBIDDEN, "Your role may not call this endpoint")));
+                                request, response, ErrorCode.FORBIDDEN, "Your role may not call this endpoint")));
         return http.build();
     }
 

@@ -12,6 +12,8 @@ import org.junit.jupiter.api.Test;
 
 class ContractIT extends IntegrationTest {
 
+    private static final String MILLIS_UTC = "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z";
+
     @Test
     void should_answer_problem_json_with_catalogue_code_when_request_is_refused() {
         assertProblem(send(HttpRequest.newBuilder(uri("/api/v1/stats")).GET().build()), 401, "UNAUTHENTICATED");
@@ -122,5 +124,24 @@ class ContractIT extends IntegrationTest {
         assertThat(problem.get("status").asInt()).isEqualTo(status);
         assertThat(problem.has("type")).isTrue();
         assertThat(problem.has("title")).isTrue();
+    }
+
+    @Test
+    void should_keep_null_fields_and_millisecond_utc_timestamps_when_answering_with_contract_shapes() {
+        String alertPath = "/api/v1/alerts/" + openAlertFor("AST-00001");
+
+        JsonNode alert = body(get(operator(1), alertPath));
+        JsonNode page = body(get(operator(1), "/api/v1/alerts"));
+        JsonNode opened = body(get(operator(1), alertPath + "/audit")).get("items").get(0);
+        JsonNode position = body(get(operator(1), "/api/v1/assets/AST-00001"));
+
+        assertThat(alert.has("claimedBy") && alert.get("claimedBy").isNull()).isTrue();
+        assertThat(alert.has("resolutionNote") && alert.get("resolutionNote").isNull()).isTrue();
+        assertThat(page.has("nextCursor") && page.get("nextCursor").isNull()).isTrue();
+        assertThat(opened.has("fromStatus") && opened.get("fromStatus").isNull()).isTrue();
+        assertThat(alert.get("openedAt").asText()).matches(MILLIS_UTC);
+        assertThat(opened.get("at").asText()).matches(MILLIS_UTC);
+        assertThat(position.get("observedAt").asText()).isEqualTo("2026-11-02T06:00:00.000Z");
+        assertThat(alert.get("status").asText()).isEqualTo("OPEN");
     }
 }

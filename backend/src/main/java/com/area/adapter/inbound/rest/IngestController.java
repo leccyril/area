@@ -1,9 +1,10 @@
 package com.area.adapter.inbound.rest;
 
+import com.area.adapter.inbound.rest.contract.BatchResultDto;
 import com.area.core.entity.BatchResult;
 import com.area.core.entity.DomainException;
+import com.area.core.entity.ErrorCode;
 import com.area.core.entity.ParsedLine;
-import com.area.core.entity.ProblemCode;
 import com.area.core.usecase.IngestBatchUseCase;
 import com.area.core.usecase.NdjsonReader;
 import com.area.infrastructure.configuration.IngestMetrics;
@@ -35,14 +36,14 @@ public class IngestController {
     }
 
     @PostMapping("/api/v1/reports/batch")
-    public BatchResponse batch(HttpServletRequest request) throws IOException {
+    public BatchResultDto batch(HttpServletRequest request) throws IOException {
         requireNdjson(request.getContentType());
         List<ParsedLine> lines = reader.read(readBody(request));
         if (lines.size() > MAX_LINES) {
-            throw new DomainException(ProblemCode.PAYLOAD_TOO_LARGE, "A batch holds at most " + MAX_LINES + " lines");
+            throw new DomainException(ErrorCode.PAYLOAD_TOO_LARGE, "A batch holds at most " + MAX_LINES + " lines");
         }
         BatchResult result = metrics.record(() -> ingest.ingest(lines, RequestIdFilter.current()));
-        return BatchResponse.of(result);
+        return ContractMapper.batchResult(result);
     }
 
     private static void requireNdjson(String contentType) {
@@ -51,9 +52,9 @@ public class IngestController {
                 return;
             }
         } catch (InvalidMediaTypeException e) {
-            throw new DomainException(ProblemCode.UNSUPPORTED_MEDIA_TYPE, "Content-Type must be application/x-ndjson");
+            throw new DomainException(ErrorCode.UNSUPPORTED_MEDIA_TYPE, "Content-Type must be application/x-ndjson");
         }
-        throw new DomainException(ProblemCode.UNSUPPORTED_MEDIA_TYPE, "Content-Type must be application/x-ndjson");
+        throw new DomainException(ErrorCode.UNSUPPORTED_MEDIA_TYPE, "Content-Type must be application/x-ndjson");
     }
 
     private static byte[] readBody(HttpServletRequest request) throws IOException {
@@ -70,19 +71,6 @@ public class IngestController {
     }
 
     private static DomainException tooLarge() {
-        return new DomainException(ProblemCode.PAYLOAD_TOO_LARGE, "A batch holds at most 5 MB");
-    }
-
-    public record BatchResponse(int received, int accepted, int duplicates, int rejected, List<RejectionDto> rejections) {
-
-        static BatchResponse of(BatchResult result) {
-            List<RejectionDto> rejections = result.rejections().stream()
-                    .map(line -> new RejectionDto(line.line(), line.code().name(), line.detail()))
-                    .toList();
-            return new BatchResponse(result.received(), result.accepted(), result.duplicates(), result.rejected(), rejections);
-        }
-    }
-
-    public record RejectionDto(int line, String code, String detail) {
+        return new DomainException(ErrorCode.PAYLOAD_TOO_LARGE, "A batch holds at most 5 MB");
     }
 }

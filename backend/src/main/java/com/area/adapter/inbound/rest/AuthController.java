@@ -1,7 +1,10 @@
 package com.area.adapter.inbound.rest;
 
+import com.area.adapter.inbound.rest.contract.LoginRequestDto;
+import com.area.adapter.inbound.rest.contract.LoginResponseDto;
+import com.area.adapter.inbound.rest.contract.LoginUserDto;
 import com.area.core.entity.DomainException;
-import com.area.core.entity.ProblemCode;
+import com.area.core.entity.ErrorCode;
 import com.area.core.entity.User;
 import com.area.infrastructure.security.TokenService;
 import com.area.infrastructure.security.UserDirectory;
@@ -23,19 +26,10 @@ public class AuthController {
     }
 
     @PostMapping("/api/v1/auth/login")
-    public LoginResponse login(@RequestBody LoginRequest request) {
-        User user = users.authenticate(request.username(), request.password())
-                .orElseThrow(() -> new DomainException(ProblemCode.UNAUTHENTICATED, "Unknown user or wrong password"));
-        return new LoginResponse(tokens.issue(user), TOKEN_TYPE, tokens.ttlSeconds(),
-                new UserDto(user.username(), user.role().name()));
-    }
-
-    public record LoginRequest(String username, String password) {
-    }
-
-    public record LoginResponse(String accessToken, String tokenType, long expiresInSec, UserDto user) {
-    }
-
-    public record UserDto(String username, String role) {
+    public LoginResponseDto login(@RequestBody LoginRequestDto request) {
+        User user = users.authenticate(request.getUsername(), request.getPassword())
+                .orElseThrow(() -> new DomainException(ErrorCode.UNAUTHENTICATED, "Unknown user or wrong password"));
+        return new LoginResponseDto(tokens.issue(user), TOKEN_TYPE, tokens.ttlSeconds(),
+                new LoginUserDto(user.username(), LoginUserDto.RoleEnum.fromValue(user.role().name())));
     }
 }

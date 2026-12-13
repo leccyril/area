@@ -1,5 +1,6 @@
 package com.area.adapter.inbound.rest;
 
+import com.area.adapter.inbound.rest.contract.AssetPageDto;
 import com.area.core.entity.AssetPosition;
 import com.area.core.entity.Page;
 import com.area.core.entity.Polygon;
@@ -33,10 +34,10 @@ public class ZoneController {
     }
 
     @GetMapping("/api/v1/zones/{zoneId}/assets")
-    public AssetController.ItemsPage<AssetPositionDto> assetsInZone(@PathVariable String zoneId,
+    public AssetPageDto assetsInZone(@PathVariable String zoneId,
             @RequestParam(required = false) String limit) {
         Page<AssetPosition> page = assets.inZone(zoneId, Limits.resolve(limit, DEFAULT_ASSETS, MAX_ASSETS));
-        return new AssetController.ItemsPage<>(page.items().stream().map(AssetPositionDto::of).toList(), page.truncated());
+        return new AssetPageDto(page.items().stream().map(ContractMapper::assetPosition).toList(), page.truncated());
     }
 
     public record ZoneListDto(List<ZoneDto> items) {

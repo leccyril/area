@@ -1,4 +1,4 @@
-# Perimeter operator console
+# Area operator console
 
 React 19 + TypeScript (strict) + Vite, MapLibre GL for the map. No UI kit, no state library, no CSS framework.
 
@@ -9,7 +9,7 @@ npm ci
 npm run dev        # http://localhost:5173, /api is proxied to http://localhost:8080
 npm test           # vitest unit tests
 npm run build      # tsc --noEmit, then vite build into dist/
-docker build --platform linux/amd64 -t perimeter-console:dev .
+docker build --platform linux/amd64 -t area-console:dev .
 ```
 
 The image serves `dist/` with `nginx.conf` (strict CSP). The console talks to `/api` on its own origin only.

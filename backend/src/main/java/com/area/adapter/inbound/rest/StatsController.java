@@ -1,7 +1,7 @@
 package com.area.adapter.inbound.rest;
 
+import com.area.adapter.inbound.rest.contract.StatsDto;
 import com.area.core.entity.RejectedLine;
-import com.area.core.entity.Stats;
 import com.area.core.usecase.StatsUseCase;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,8 +21,8 @@ public class StatsController {
     }
 
     @GetMapping("/api/v1/stats")
-    public Stats stats() {
-        return stats.stats();
+    public StatsDto stats() {
+        return ContractMapper.stats(stats.stats());
     }
 
     @GetMapping("/api/v1/rejections")

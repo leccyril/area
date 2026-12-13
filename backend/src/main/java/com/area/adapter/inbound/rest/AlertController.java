@@ -1,15 +1,17 @@
 package com.area.adapter.inbound.rest;
 
+import com.area.adapter.inbound.rest.contract.AlertDto;
+import com.area.adapter.inbound.rest.contract.AlertPageDto;
+import com.area.adapter.inbound.rest.contract.AuditPageDto;
+import com.area.adapter.inbound.rest.contract.ResolveRequestDto;
 import com.area.core.entity.AlertStatus;
-import com.area.core.entity.AuditEntry;
 import com.area.core.entity.DomainException;
-import com.area.core.entity.ProblemCode;
+import com.area.core.entity.ErrorCode;
 import com.area.core.port.AlertStore;
 import com.area.core.usecase.AlertCommandUseCase;
 import com.area.core.usecase.AlertQueryUseCase;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
-import java.util.List;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -44,41 +46,41 @@ public class AlertController {
         AlertQueryUseCase.AlertPage page =
                 queries.list(filter, decodeCursor(cursor), Limits.resolve(limit, DEFAULT_ALERTS, MAX_ALERTS));
         String next = page.nextAfterAlertId() == null ? null : encodeCursor(page.nextAfterAlertId());
-        return new AlertPageDto(page.items().stream().map(AlertDto::of).toList(), next);
+        return new AlertPageDto(page.items().stream().map(ContractMapper::alert).toList(), next);
     }
 
     @GetMapping("/{alertId}")
     public AlertDto get(@PathVariable String alertId) {
-        return AlertDto.of(queries.get(parseId(alertId)));
+        return ContractMapper.alert(queries.get(parseId(alertId)));
     }
 
     @GetMapping("/{alertId}/audit")
     public AuditPageDto audit(@PathVariable String alertId) {
-        return new AuditPageDto(queries.auditTrail(parseId(alertId)).stream().map(AuditEntryDto::of).toList());
+        return new AuditPageDto(queries.auditTrail(parseId(alertId)).stream().map(ContractMapper::auditEntry).toList());
     }
 
     @PostMapping("/{alertId}/claim")
     public AlertDto claim(@PathVariable String alertId, @AuthenticationPrincipal Jwt jwt) {
-        return AlertDto.of(commands.claim(parseId(alertId), CurrentUser.of(jwt)));
+        return ContractMapper.alert(commands.claim(parseId(alertId), CurrentUser.of(jwt)));
     }
 
     @PostMapping("/{alertId}/release")
     public AlertDto release(@PathVariable String alertId, @AuthenticationPrincipal Jwt jwt) {
-        return AlertDto.of(commands.release(parseId(alertId), CurrentUser.of(jwt)));
+        return ContractMapper.alert(commands.release(parseId(alertId), CurrentUser.of(jwt)));
     }
 
     @PostMapping("/{alertId}/resolve")
     public AlertDto resolve(@PathVariable String alertId, @AuthenticationPrincipal Jwt jwt,
-            @RequestBody(required = false) ResolveRequest request) {
-        String note = request == null ? null : request.note();
-        return AlertDto.of(commands.resolve(parseId(alertId), CurrentUser.of(jwt), note));
+            @RequestBody(required = false) ResolveRequestDto request) {
+        String note = request == null ? null : request.getNote();
+        return ContractMapper.alert(commands.resolve(parseId(alertId), CurrentUser.of(jwt), note));
     }
 
     private static long parseId(String alertId) {
         try {
             return Long.parseLong(alertId);
         } catch (NumberFormatException e) {
-            throw new DomainException(ProblemCode.NOT_FOUND, "No alert " + alertId);
+            throw new DomainException(ErrorCode.NOT_FOUND, "No alert " + alertId);
         }
     }
 
@@ -89,7 +91,7 @@ public class AlertController {
         try {
             return AlertStatus.valueOf(status);
         } catch (IllegalArgumentException e) {
-            throw new DomainException(ProblemCode.VALIDATION_FAILED, "status must be OPEN, CLAIMED or RESOLVED");
+            throw new DomainException(ErrorCode.VALIDATION_FAILED, "status must be OPEN, CLAIMED or RESOLVED");
         }
     }
 
@@ -114,23 +116,6 @@ public class AlertController {
     }
 
     private static DomainException invalidCursor() {
-        return new DomainException(ProblemCode.VALIDATION_FAILED, "cursor is not a nextCursor of this endpoint");
-    }
-
-    public record ResolveRequest(String note) {
-    }
-
-    public record AlertPageDto(List<AlertDto> items, String nextCursor) {
-    }
-
-    public record AuditPageDto(List<AuditEntryDto> items) {
-    }
-
-    public record AuditEntryDto(String at, String actor, String action, String fromStatus, String toStatus) {
-
-        static AuditEntryDto of(AuditEntry entry) {
-            return new AuditEntryDto(ApiTime.format(entry.at()), entry.actor(), entry.action().name(),
-                    entry.fromStatus() == null ? null : entry.fromStatus().name(), entry.toStatus().name());
-        }
+        return new DomainException(ErrorCode.VALIDATION_FAILED, "cursor is not a nextCursor of this endpoint");
     }
 }

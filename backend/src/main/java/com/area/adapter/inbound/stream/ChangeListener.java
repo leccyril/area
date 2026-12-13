@@ -1,6 +1,6 @@
 package com.area.adapter.inbound.stream;
 
-import com.area.adapter.outbound.notify.PgChangePublisher;
+import com.area.adapter.outbound.notify.ChangePublisherAdapter;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -16,9 +16,9 @@ import org.springframework.context.SmartLifecycle;
 import org.springframework.stereotype.Component;
 
 @Component
-public class PgChangeListener implements SmartLifecycle {
+public class ChangeListener implements SmartLifecycle {
 
-    private static final Logger LOG = LoggerFactory.getLogger(PgChangeListener.class);
+    private static final Logger LOG = LoggerFactory.getLogger(ChangeListener.class);
     private static final int POLL_TIMEOUT_MILLIS = 1000;
     private static final long RECONNECT_DELAY_MILLIS = 1000;
 
@@ -27,7 +27,7 @@ public class PgChangeListener implements SmartLifecycle {
     private volatile boolean running;
     private Thread thread;
 
-    public PgChangeListener(DataSourceProperties database, StreamHub hub) {
+    public ChangeListener(DataSourceProperties database, StreamHub hub) {
         this.database = database;
         this.hub = hub;
     }
@@ -65,8 +65,8 @@ public class PgChangeListener implements SmartLifecycle {
 
     private void listen(Connection connection) throws SQLException {
         try (Statement statement = connection.createStatement()) {
-            statement.execute("LISTEN " + PgChangePublisher.POSITIONS_CHANNEL);
-            statement.execute("LISTEN " + PgChangePublisher.ALERTS_CHANNEL);
+            statement.execute("LISTEN " + ChangePublisherAdapter.POSITIONS_CHANNEL);
+            statement.execute("LISTEN " + ChangePublisherAdapter.ALERTS_CHANNEL);
         }
         hub.requestResync();
         LOG.info("Change listener connected");
@@ -80,8 +80,8 @@ public class PgChangeListener implements SmartLifecycle {
     }
 
     private void dispatch(PGNotification notification) {
-        List<String> ids = List.of(notification.getParameter().split(PgChangePublisher.SEPARATOR));
-        if (PgChangePublisher.POSITIONS_CHANNEL.equals(notification.getName())) {
+        List<String> ids = List.of(notification.getParameter().split(ChangePublisherAdapter.SEPARATOR));
+        if (ChangePublisherAdapter.POSITIONS_CHANNEL.equals(notification.getName())) {
             hub.positionsChanged(ids);
         } else {
             hub.alertsChanged(ids.stream().map(Long::valueOf).toList());

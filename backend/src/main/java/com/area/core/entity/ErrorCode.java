@@ -1,6 +1,6 @@
 package com.area.core.entity;
 
-public enum ProblemCode {
+public enum ErrorCode {
     VALIDATION_FAILED(400, "Validation failed"),
     UNAUTHENTICATED(401, "Authentication required"),
     FORBIDDEN(403, "Forbidden"),
@@ -15,7 +15,7 @@ public enum ProblemCode {
     private final int status;
     private final String title;
 
-    ProblemCode(int status, String title) {
+    ErrorCode(int status, String title) {
         this.status = status;
         this.title = title;
     }

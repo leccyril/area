@@ -4,7 +4,7 @@ import com.area.core.entity.AssetPosition;
 import com.area.core.entity.BoundingBox;
 import com.area.core.entity.DomainException;
 import com.area.core.entity.Page;
-import com.area.core.entity.ProblemCode;
+import com.area.core.entity.ErrorCode;
 import com.area.core.entity.TrackPoint;
 import com.area.core.port.AssetStore;
 import com.area.core.port.ReportStore;
@@ -33,7 +33,7 @@ public class AssetQueryUseCase {
 
     public AssetPosition current(String assetId) {
         return assets.findPosition(assetId)
-                .orElseThrow(() -> new DomainException(ProblemCode.NOT_FOUND, "No asset " + assetId));
+                .orElseThrow(() -> new DomainException(ErrorCode.NOT_FOUND, "No asset " + assetId));
     }
 
     public List<AssetPosition> currentOf(Collection<String> assetIds) {
@@ -46,7 +46,7 @@ public class AssetQueryUseCase {
     }
 
     public Page<AssetPosition> inZone(String zoneId, int limit) {
-        zones.find(zoneId).orElseThrow(() -> new DomainException(ProblemCode.NOT_FOUND, "No zone " + zoneId));
+        zones.find(zoneId).orElseThrow(() -> new DomainException(ErrorCode.NOT_FOUND, "No zone " + zoneId));
         return assets.findInZone(zoneId, limit);
     }
 }

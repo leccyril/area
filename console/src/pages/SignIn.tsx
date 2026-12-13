@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { ApiError, login } from '../api/client';
 import { signIn, useSessionNotice } from '../state/session';
-import { PRODUCT_NAME } from '../brand';
+import { BrandLogo } from '../brand';
 import { ThemeToggle } from '../panels/ThemeToggle';
 import { SignInArt } from './SignInArt';
 
@@ -76,7 +76,9 @@ export function SignIn() {
       <div className="sign-in-brand">
         <SignInArt />
         <div className="sign-in-title">
-          <h1>{PRODUCT_NAME}</h1>
+          <h1>
+            <BrandLogo />
+          </h1>
           <p>Restricted zone monitoring</p>
         </div>
       </div>

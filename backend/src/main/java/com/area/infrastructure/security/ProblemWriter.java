@@ -1,7 +1,7 @@
 package com.area.infrastructure.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.area.core.entity.ProblemCode;
+import com.area.core.entity.ErrorCode;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -21,7 +21,7 @@ public class ProblemWriter {
         this.mapper = mapper;
     }
 
-    public static ProblemDetail problem(ProblemCode code, String detail, String path) {
+    public static ProblemDetail problem(ErrorCode code, String detail, String path) {
         ProblemDetail problem = ProblemDetail.forStatus(code.status());
         problem.setTitle(code.title());
         problem.setDetail(detail);
@@ -30,7 +30,7 @@ public class ProblemWriter {
         return problem;
     }
 
-    public void write(HttpServletRequest request, HttpServletResponse response, ProblemCode code, String detail)
+    public void write(HttpServletRequest request, HttpServletResponse response, ErrorCode code, String detail)
             throws IOException {
         response.setStatus(code.status());
         response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);

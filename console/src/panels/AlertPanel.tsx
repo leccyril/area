@@ -74,29 +74,29 @@ function AlertRow(props: RowProps) {
 
   return (
     <>
-      <tr data-alert-id={alert.alertId} aria-busy={busy}>
-        <td>
+      <tr role="row" data-alert-id={alert.alertId} aria-busy={busy}>
+        <td role="cell">
           <span className={`status status-${alert.status.toLowerCase()}`}>{alert.status}</span>
         </td>
-        <td>
+        <td role="cell">
           {zoneName} <span className="muted nowrap">{alert.zoneId}</span>
         </td>
-        <td>
+        <td role="cell">
           <button type="button" className="link" onClick={() => onSelectAsset(alert.assetId)}>
             {alert.assetId}
           </button>
         </td>
-        <td>{alert.resolvedBy ?? alert.claimedBy ?? <span className="muted">none</span>}</td>
-        <td>{formatTime(alert.openedAt)}</td>
-        <td className="alert-actions">
+        <td role="cell" data-label="Owner">{alert.resolvedBy ?? alert.claimedBy ?? <span className="muted">none</span>}</td>
+        <td role="cell" data-label="Opened">{formatTime(alert.openedAt)}</td>
+        <td role="cell" className="alert-actions">
           {alert.status === 'OPEN' && action('claim', 'Claim')}
           {canManage && action('release', 'Release')}
           {canManage && action('resolve', 'Resolve')}
         </td>
       </tr>
       {(message || alert.resolutionNote) && (
-        <tr className="alert-extra">
-          <td colSpan={COLUMN_COUNT}>
+        <tr role="row" className="alert-extra">
+          <td role="cell" colSpan={COLUMN_COUNT}>
             {alert.resolutionNote && <p className="muted">Note: {alert.resolutionNote}</p>}
             {message && (
               <p className="error" role="alert">
@@ -175,21 +175,22 @@ export function AlertPanel({ user, onSelectAsset }: Props) {
         </label>
       </header>
       <div className="panel-body">
-        <table className="alert-table">
+        {/* The narrow layout lays the rows out as a grid, which drops the native table semantics; the roles keep them. */}
+        <table role="table" className="alert-table">
           <caption className="visually-hidden">
             {FILTER_LABELS[filter]} alerts, oldest first: {filtered.length}
           </caption>
-          <thead>
-            <tr>
-              <th scope="col">Status</th>
-              <th scope="col">Zone</th>
-              <th scope="col">Asset</th>
-              <th scope="col">Owner</th>
-              <th scope="col">Opened</th>
-              <th scope="col">Actions</th>
+          <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">Status</th>
+              <th role="columnheader" scope="col">Zone</th>
+              <th role="columnheader" scope="col">Asset</th>
+              <th role="columnheader" scope="col">Owner</th>
+              <th role="columnheader" scope="col">Opened</th>
+              <th role="columnheader" scope="col">Actions</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             {visible.map((alert) => (
               <AlertRow
                 key={alert.alertId}

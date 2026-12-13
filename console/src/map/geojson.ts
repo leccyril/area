@@ -52,6 +52,17 @@ export function zoneLabelPosition(zone: Zone): Position | null {
   return [(Math.min(...lons) + Math.max(...lons)) / 2, Math.max(...lats)];
 }
 
+export function zonesBounds(zones: Zone[]): [Position, Position] | null {
+  const vertices = zones.flatMap((zone) => zone.polygons.flat(2));
+  if (vertices.length === 0) return null;
+  const lons = vertices.map((vertex) => displayLon(vertex[0]));
+  const lats = vertices.map((vertex) => vertex[1]);
+  return [
+    [Math.min(...lons), Math.min(...lats)],
+    [Math.max(...lons), Math.max(...lats)],
+  ];
+}
+
 export function activeAlertAssetIds(alerts: Alert[]): Set<string> {
   const ids = new Set<string>();
   for (const alert of alerts) {

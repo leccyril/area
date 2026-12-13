@@ -1,7 +1,7 @@
 package com.area.adapter.inbound.rest;
 
 import com.area.core.entity.DomainException;
-import com.area.core.entity.ProblemCode;
+import com.area.core.entity.ErrorCode;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -27,7 +27,7 @@ public final class ApiTime {
         try {
             return OffsetDateTime.parse(value, DateTimeFormatter.ISO_OFFSET_DATE_TIME).toInstant();
         } catch (DateTimeParseException e) {
-            throw new DomainException(ProblemCode.VALIDATION_FAILED, name + " must be an ISO-8601 instant");
+            throw new DomainException(ErrorCode.VALIDATION_FAILED, name + " must be an ISO-8601 instant");
         }
     }
 }

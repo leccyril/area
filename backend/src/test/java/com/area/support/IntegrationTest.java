@@ -2,7 +2,7 @@ package com.area.support;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.area.PerimeterApplication;
+import com.area.AreaApplication;
 import com.area.infrastructure.migration.MigrationCommand;
 import java.io.IOException;
 import java.net.URI;
@@ -43,7 +43,7 @@ public abstract class IntegrationTest {
     protected static final double INSIDE_ALPHA_LON = 168.4;
     protected static final double OUTSIDE_LAT = 20.0;
     protected static final double OUTSIDE_LON = 150.0;
-    private static final String APP_ROLE = "perimeter_app";
+    private static final String APP_ROLE = "area_app";
     private static final String APP_PASSWORD = "app-test-password";
 
     private static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine");
@@ -74,7 +74,7 @@ public abstract class IntegrationTest {
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) throws IOException {
-        Path directory = Files.createTempDirectory("perimeter-test");
+        Path directory = Files.createTempDirectory("area-test");
         Path users = directory.resolve("users.json");
         Files.writeString(users, usersJson());
         Path secret = directory.resolve("jwt.key");
@@ -130,7 +130,7 @@ public abstract class IntegrationTest {
 
     protected synchronized int secondInstancePort() {
         if (secondInstance == null) {
-            secondInstance = new SpringApplicationBuilder(PerimeterApplication.class)
+            secondInstance = new SpringApplicationBuilder(AreaApplication.class)
                     .run(
                             "--spring.datasource.url=" + environment.getProperty("spring.datasource.url"),
                             "--spring.datasource.username=" + APP_ROLE,

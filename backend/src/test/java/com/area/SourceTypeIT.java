@@ -38,11 +38,11 @@ class SourceTypeIT extends IntegrationTest {
     @Test
     void should_fill_source_type_when_row_is_written_by_the_previous_version() {
         ownerJdbc().update("""
-                INSERT INTO report (report_id, asset_id, observed_at, lat, lon, source)
+                INSERT INTO report (id, asset_id, observed_at, lat, lon, source)
                 VALUES ('old-writer', 'AST-00001', now(), 1, 1, 'GND-2')
                 """);
 
-        assertThat(ownerJdbc().queryForObject("SELECT source_type FROM report WHERE report_id = 'old-writer'",
+        assertThat(ownerJdbc().queryForObject("SELECT source_type FROM report WHERE id = 'old-writer'",
                 String.class)).isEqualTo("GROUND");
     }
 

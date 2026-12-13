@@ -1,7 +1,7 @@
 # Runbook
 
-Needs `docker` only. `C` is `docker compose -f perimeter/compose.yaml`; `PSQL` is
-`C exec db psql -U perimeter_owner -d perimeter -c`.
+Needs `docker` only. `C` is `docker compose -f area/compose.yaml`; `PSQL` is
+`C exec db psql -U area_owner -d area -c`.
 
 First: `C ps` (all services up and healthy), then
 `C logs --since 10m backend-1 backend-2 | grep -E '"level":"(WARN|ERROR)"'`. Every log line is JSON with a

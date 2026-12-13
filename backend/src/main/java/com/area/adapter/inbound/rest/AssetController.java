@@ -1,15 +1,17 @@
 package com.area.adapter.inbound.rest;
 
+import com.area.adapter.inbound.rest.contract.AssetPageDto;
+import com.area.adapter.inbound.rest.contract.AssetPositionDto;
+import com.area.adapter.inbound.rest.contract.TrackPageDto;
 import com.area.core.entity.AssetPosition;
 import com.area.core.entity.BoundingBox;
 import com.area.core.entity.DomainException;
+import com.area.core.entity.ErrorCode;
 import com.area.core.entity.Page;
-import com.area.core.entity.ProblemCode;
 import com.area.core.entity.SourceType;
 import com.area.core.entity.TrackPoint;
 import com.area.core.port.ReportStore;
 import com.area.core.usecase.AssetQueryUseCase;
-import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -33,25 +35,25 @@ public class AssetController {
     }
 
     @GetMapping("/api/v1/assets")
-    public ItemsPage<AssetPositionDto> inBox(@RequestParam(required = false) String bbox,
+    public AssetPageDto inBox(@RequestParam(required = false) String bbox,
             @RequestParam(required = false) String limit) {
         Page<AssetPosition> page = assets.inBox(parseBox(bbox), Limits.resolve(limit, DEFAULT_ASSETS, MAX_ASSETS));
-        return new ItemsPage<>(page.items().stream().map(AssetPositionDto::of).toList(), page.truncated());
+        return new AssetPageDto(page.items().stream().map(ContractMapper::assetPosition).toList(), page.truncated());
     }
 
     @GetMapping("/api/v1/assets/{assetId}")
     public AssetPositionDto current(@PathVariable String assetId) {
-        return AssetPositionDto.of(assets.current(assetId));
+        return ContractMapper.assetPosition(assets.current(assetId));
     }
 
     @GetMapping("/api/v1/assets/{assetId}/track")
-    public ItemsPage<TrackPointDto> track(@PathVariable String assetId,
+    public TrackPageDto track(@PathVariable String assetId,
             @RequestParam(required = false) String from, @RequestParam(required = false) String to,
             @RequestParam(required = false) String sourceType, @RequestParam(required = false) String limit) {
         ReportStore.TrackFilter filter = new ReportStore.TrackFilter(
                 ApiTime.parseOptional("from", from), ApiTime.parseOptional("to", to), parseSourceType(sourceType));
         Page<TrackPoint> page = assets.track(assetId, filter, Limits.resolve(limit, DEFAULT_TRACK, MAX_TRACK));
-        return new ItemsPage<>(page.items().stream().map(TrackPointDto::of).toList(), page.truncated());
+        return new TrackPageDto(page.items().stream().map(ContractMapper::trackPoint).toList(), page.truncated());
     }
 
     private static SourceType parseSourceType(String sourceType) {
@@ -61,7 +63,7 @@ public class AssetController {
         try {
             return SourceType.valueOf(sourceType);
         } catch (IllegalArgumentException e) {
-            throw new DomainException(ProblemCode.VALIDATION_FAILED,
+            throw new DomainException(ErrorCode.VALIDATION_FAILED,
                     "sourceType must be SATELLITE, GROUND, MOBILE or UNKNOWN");
         }
     }
@@ -97,19 +99,7 @@ public class AssetController {
     }
 
     private static DomainException invalidBox() {
-        return new DomainException(ProblemCode.VALIDATION_FAILED,
+        return new DomainException(ErrorCode.VALIDATION_FAILED,
                 "bbox must be minLon,minLat,maxLon,maxLat in degrees with minLat <= maxLat");
-    }
-
-    public record ItemsPage<T>(List<T> items, boolean truncated) {
-    }
-
-    public record TrackPointDto(String reportId, String observedAt, double lat, double lon, String source,
-            String sourceType) {
-
-        static TrackPointDto of(TrackPoint point) {
-            return new TrackPointDto(point.reportId(), ApiTime.format(point.observedAt()), point.lat(), point.lon(),
-                    point.source(), point.sourceType().name());
-        }
     }
 }

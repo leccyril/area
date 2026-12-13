@@ -13,15 +13,18 @@
   --danger: #ff8478;
   --restricted: #ff6b5e;
   --advisory: #f2b84b;
-  --radius: 6px;
-  --radius-small: 4px;
-  --shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.35);
-  --shadow-floating: 0 2px 4px rgba(0, 0, 0, 0.5), 0 18px 48px rgba(0, 0, 0, 0.55);
-  --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --radius: 12px;
+  --radius-small: 8px;
+  --control-height: 34px;
+  --on-accent: #06121f;
+  --nav-height: 64px;
+  --shadow-raised: 0 4px 16px rgba(0, 0, 0, 0.28);
+  --shadow-floating: 0 12px 40px rgba(0, 0, 0, 0.45);
+  --highlight: 0 0 transparent;
   --bg-glow: #142235;
   --field-bg: #0e141c;
   --field-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
-  --button-bg: linear-gradient(#222c3c, #18202c);
+  --button-bg: #1a2230;
   --overlay-bg: rgba(18, 24, 33, 0.96);
   --readout-bg: rgba(10, 14, 19, 0.85);
   --row-hover: rgba(108, 182, 255, 0.05);
@@ -50,13 +53,14 @@
   --danger: #b3261e;
   --restricted: #c62f22;
   --advisory: #8a5a00;
-  --shadow-raised: 0 1px 2px rgba(16, 32, 48, 0.12), 0 8px 24px rgba(16, 32, 48, 0.12);
-  --shadow-floating: 0 2px 4px rgba(16, 32, 48, 0.1), 0 18px 48px rgba(16, 32, 48, 0.18);
-  --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --shadow-raised: 0 4px 16px rgba(16, 32, 48, 0.08);
+  --shadow-floating: 0 12px 40px rgba(16, 32, 48, 0.14);
+  --highlight: 0 0 transparent;
+  --on-accent: #ffffff;
   --bg-glow: #ffffff;
   --field-bg: #ffffff;
   --field-shadow: inset 0 1px 2px rgba(16, 32, 48, 0.08);
-  --button-bg: linear-gradient(#ffffff, #eef2f6);
+  --button-bg: #ffffff;
   --overlay-bg: rgba(255, 255, 255, 0.96);
   --readout-bg: rgba(255, 255, 255, 0.88);
   --row-hover: rgba(11, 92, 173, 0.06);
@@ -79,9 +83,9 @@ body,
 }
 
 body {
-  background: radial-gradient(1200px 700px at 70% -10%, var(--bg-glow) 0%, var(--bg) 60%) fixed;
+  background: var(--bg);
   color: var(--text);
-  font: 13px/1.4 var(--font);
+  font: 14px/1.45 var(--font);
 }
 
 h1,
@@ -101,9 +105,8 @@ h1 {
 }
 
 h2 {
-  font-size: 13px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 15px;
+  font-weight: 650;
 }
 
 button,
@@ -115,7 +118,16 @@ textarea {
   background: var(--surface-raised);
   border: 1px solid var(--control-border);
   border-radius: var(--radius-small);
-  padding: 3px 8px;
+  min-height: var(--control-height);
+  padding: 0 12px;
+}
+
+textarea {
+  padding: 8px 12px;
+}
+
+select {
+  padding: 0 8px;
 }
 
 input,
@@ -128,8 +140,9 @@ textarea {
 button {
   cursor: pointer;
   background: var(--button-bg);
-  box-shadow: var(--highlight), 0 1px 2px rgba(0, 0, 0, 0.4);
-  transition: border-color 120ms ease-out, transform 80ms ease-out;
+  border-color: var(--border);
+  font-weight: 500;
+  transition: border-color 120ms ease-out, background-color 120ms ease-out, transform 80ms ease-out;
 }
 
 button:active {
@@ -138,11 +151,13 @@ button:active {
 
 button:hover {
   border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--button-bg));
 }
 
 button[aria-pressed='true'] {
   border-color: var(--accent);
-  box-shadow: inset 0 -2px 0 var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--button-bg));
+  color: var(--accent);
 }
 
 button[aria-disabled='true'] {
@@ -151,16 +166,17 @@ button[aria-disabled='true'] {
 }
 
 button.primary {
-  background: linear-gradient(#2463a3, #1d4f82);
-  border-color: #3d7fc0;
-  color: #ffffff;
-  box-shadow: var(--highlight), 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 18px rgba(36, 99, 163, 0.35);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
 }
 
 button.link {
   background: none;
   box-shadow: none;
   border: none;
+  min-height: 0;
   padding: 0 2px;
   color: var(--accent);
   font-family: var(--mono);
@@ -224,7 +240,7 @@ tbody tr:hover > td {
 
 th,
 td {
-  padding: 5px 8px;
+  padding: 10px 14px;
   text-align: left;
   vertical-align: middle;
   border-bottom: 1px solid var(--border);
@@ -242,7 +258,7 @@ thead th {
 }
 
 caption {
-  padding: 6px 8px;
+  padding: 10px 14px;
   text-align: left;
   color: var(--muted);
 }
@@ -290,9 +306,8 @@ caption {
   color: #dbe3ec;
 }
 
-.sign-in-title h1 {
-  font-size: 30px;
-  letter-spacing: 0.14em;
+.sign-in-title .brand-logo {
+  height: 52px;
 }
 
 .sign-in-title p {
@@ -381,9 +396,15 @@ caption {
   letter-spacing: 0.1em;
 }
 
-.brand-mark {
-  width: 22px;
-  height: 22px;
+/* The logo file is one dark colour on a transparent ground, so it is used as a mask and takes the text
+   colour of each theme. The size and position crop the empty margin of the file (2172x724, drawn area
+   1727x629 at 407,35). */
+.brand-logo {
+  display: block;
+  height: 26px;
+  aspect-ratio: 1727 / 629;
+  background: currentColor;
+  mask: url('../assets/logo.png') 91.46% 36.84% / 125.77% 115.1% no-repeat;
 }
 
 .console {
@@ -396,17 +417,21 @@ caption {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   position: relative;
   z-index: 2;
-  padding: 8px 14px;
-  background: linear-gradient(var(--surface-raised), var(--surface));
+  padding: 10px 18px;
+  background: var(--surface);
   border-bottom: 1px solid var(--border);
-  box-shadow: 0 2px 12px var(--edge-shadow);
 }
 
 .top-bar .who {
   margin-left: auto;
+  color: var(--muted);
+}
+
+.top-bar .who strong {
+  color: var(--text);
 }
 
 .asset-search {
@@ -416,15 +441,63 @@ caption {
 }
 
 .asset-search input {
-  width: 110px;
+  width: 160px;
   font-family: var(--mono);
+}
+
+.asset-search-field {
+  position: relative;
+}
+
+.asset-suggestions {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 100%;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--highlight), var(--shadow-floating);
+  font-family: var(--mono);
+  white-space: nowrap;
+}
+
+.asset-suggestions[hidden] {
+  display: none;
+}
+
+.asset-suggestions ul {
+  list-style: none;
+}
+
+.asset-suggestions li,
+.asset-suggestions p {
+  padding: 4px 10px;
+}
+
+.asset-suggestions li {
+  cursor: pointer;
+}
+
+.asset-suggestions li:hover {
+  background: var(--row-hover);
+}
+
+.asset-suggestions li[aria-selected='true'] {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.asset-suggestions p {
+  border-top: 1px solid var(--border);
+  font-family: var(--font);
 }
 
 .connection {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 2px 10px;
+  gap: 7px;
+  padding: 5px 12px;
   border: 1px solid var(--border);
   border-radius: 999px;
   font-weight: 600;
@@ -464,35 +537,119 @@ caption {
 
 .workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 520px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  position: relative;
   min-height: 0;
 }
 
+/* Its own stacking context keeps the map controls under the side panel when the panel lies over the map. */
 .map-area {
   position: relative;
+  z-index: 0;
   min-height: 0;
 }
 
 .side {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
+  width: clamp(360px, 36vw, 520px);
   min-height: 0;
   position: relative;
   z-index: 1;
   background: var(--surface);
   border-left: 1px solid var(--border);
-  box-shadow: -8px 0 24px var(--edge-shadow);
+}
+
+.side-collapsed {
+  width: 54px;
+}
+
+.side-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.side-collapsed .side-bar {
+  flex-direction: column;
+  padding: 10px 0;
+  border-bottom: none;
+}
+
+.side-toggle {
+  display: grid;
+  place-items: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+}
+
+.side-toggle svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .side-views {
   display: flex;
-  gap: 4px;
-  padding: 6px 8px;
-  border-bottom: 1px solid var(--border);
+  gap: 2px;
+  padding: 3px;
+  background: var(--bg);
+  border-radius: 10px;
+}
+
+.side-views button {
+  min-height: 28px;
+  padding: 0 14px;
+  background: none;
+  border-color: transparent;
+  border-radius: 8px;
+  color: var(--muted);
+}
+
+.side-views button[aria-pressed='true'] {
+  background: var(--surface-raised);
+  border-color: var(--border);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.side-count {
+  display: block;
+  min-width: 28px;
+  padding: 1px 4px;
+  border: 1px dotted var(--muted);
+  border-radius: var(--radius-small);
+  color: var(--muted);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.side-count-open {
+  border: 1px solid currentColor;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  color: var(--danger);
+}
+
+.side-body {
+  min-height: 0;
+}
+
+.side-body[hidden] {
+  display: none;
 }
 
 .side-content {
+  height: 100%;
   min-height: 0;
+  container: side / inline-size;
 }
 
 .side-content[hidden] {
@@ -510,7 +667,7 @@ caption {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  padding: 6px 8px;
+  padding: 10px 14px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -524,7 +681,7 @@ caption {
 
 .empty,
 .more {
-  margin: 8px;
+  margin: 14px;
 }
 
 /* Alerts */
@@ -532,10 +689,10 @@ caption {
 .status,
 .zone-class {
   display: inline-block;
-  min-width: 74px;
-  padding: 0 6px;
+  min-width: 84px;
+  padding: 1px 8px;
   border: 1px solid currentColor;
-  border-radius: var(--radius-small);
+  border-radius: 999px;
   background: color-mix(in srgb, currentColor 12%, transparent);
   font-size: 11px;
   font-weight: 700;
@@ -569,6 +726,7 @@ caption {
 .alert-actions button {
   display: block;
   width: 100%;
+  min-height: 30px;
 }
 
 .alert-actions button + button {
@@ -612,9 +770,10 @@ caption {
 
 .map-legend {
   position: absolute;
-  right: 8px;
-  bottom: 8px;
-  padding: 6px 8px;
+  right: 12px;
+  bottom: 12px;
+  padding: 10px 14px;
+  line-height: 1.7;
   list-style: none;
   background: var(--overlay-bg);
   border: 1px solid var(--border);
@@ -656,9 +815,10 @@ caption {
   margin-bottom: 3px;
   display: grid;
   justify-items: center;
-  padding: 1px 5px;
+  padding: 2px 8px;
   background: var(--readout-bg);
   border: 1px solid var(--restricted);
+  border-radius: 6px;
   color: var(--text);
   font-size: 11px;
   line-height: 1.25;
@@ -689,8 +849,11 @@ caption {
 }
 
 .map .maplibregl-ctrl-group button {
+  width: 36px;
+  height: 36px;
+  min-height: 0;
   background: transparent;
-  box-shadow: none;
+  border-radius: 0;
 }
 
 .map .maplibregl-ctrl-group button + button {
@@ -706,8 +869,8 @@ caption {
 .asset-detail,
 .diagnostics {
   position: absolute;
-  left: 8px;
-  max-height: calc(100% - 16px);
+  left: 12px;
+  max-height: calc(100% - 24px);
   overflow: auto;
   background: var(--overlay-bg);
   border: 1px solid var(--border);
@@ -716,34 +879,34 @@ caption {
 }
 
 .asset-detail {
-  top: 8px;
-  width: 340px;
+  top: 12px;
+  width: min(360px, calc(100% - 24px));
 }
 
 .diagnostics {
-  bottom: 36px;
-  width: 300px;
-  padding: 8px;
+  bottom: 40px;
+  width: min(320px, calc(100% - 24px));
+  padding: 14px;
 }
 
 .asset-detail header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 6px 8px;
+  padding: 10px 14px;
   border-bottom: 1px solid var(--border);
 }
 
 .asset-detail > p {
-  padding: 6px 8px;
+  padding: 10px 14px;
 }
 
 .asset-detail dl,
 .diagnostics dl {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 2px 12px;
-  padding: 6px 8px;
+  gap: 4px 14px;
+  padding: 10px 14px;
 }
 
 .diagnostics dl {
@@ -763,11 +926,11 @@ dd {
 
 .resolve-dialog {
   width: min(460px, calc(100vw - 32px));
-  padding: 16px;
-  background: linear-gradient(var(--surface-raised), var(--surface));
+  padding: 22px;
+  background: var(--surface);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 16px;
   box-shadow: var(--highlight), var(--shadow-floating);
 }
 
@@ -777,7 +940,7 @@ dd {
 
 .resolve-dialog form {
   display: grid;
-  gap: 8px;
+  gap: 12px;
 }
 
 .resolve-dialog textarea {
@@ -791,15 +954,328 @@ dd {
   gap: 8px;
 }
 
-@media (max-width: 1000px) {
-  .workspace {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+/* Narrow side panel: each alert becomes a small card instead of a six-column row. */
+@container side (max-width: 479px) {
+  .alert-table,
+  .alert-table tbody {
+    display: block;
+  }
+
+  .alert-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .alert-table tr {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 10px;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .alert-table td {
+    padding: 0;
+    border-bottom: none;
+  }
+
+  .alert-table td:nth-child(2) {
+    grid-column: 2 / 4;
+  }
+
+  .alert-table td:nth-child(3) {
+    grid-area: 2 / 1;
+  }
+
+  .alert-table td:nth-child(4) {
+    grid-area: 2 / 2;
+  }
+
+  .alert-table td:nth-child(5) {
+    grid-area: 2 / 3;
+  }
+
+  .alert-table td[data-label]::before {
+    content: attr(data-label) ' ';
+    color: var(--muted);
+  }
+
+  .alert-table .alert-actions {
+    grid-area: 1 / 4 / 3 / 5;
+  }
+
+  .alert-table .alert-extra {
+    display: block;
+    background: var(--surface-raised);
+  }
+
+  .alert-table .alert-extra td {
+    display: block;
+  }
+}
+
+.top-actions {
+  display: contents;
+}
+
+.bottom-nav {
+  display: none;
+}
+
+/* Narrow screen: a bottom bar switches between the map and the panel, which then fills the screen; the
+   account and display actions move from the top bar to a sheet opened by "More". */
+@media (max-width: 760px) {
+  body {
+    font-size: 14px;
+  }
+
+  .console {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  .top-bar {
+    gap: 10px;
+    padding: 10px 12px;
+    box-shadow: none;
+  }
+
+  .top-bar .brand-logo {
+    height: 22px;
+  }
+
+  .top-bar .connection {
+    margin-left: auto;
+  }
+
+  .asset-search {
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+  }
+
+  .asset-search label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .asset-search-field {
+    flex: 1;
+  }
+
+  .asset-search input,
+  .asset-search button {
+    height: 42px;
+    border-radius: 12px;
+    border-color: var(--border);
+  }
+
+  /* 16px keeps mobile browsers from zooming the page when the field takes focus. */
+  .asset-search input {
+    width: 100%;
+    padding: 0 14px;
+    font-size: 16px;
+  }
+
+  .asset-search button {
+    padding: 0 16px;
+    font-weight: 600;
+  }
+
+  .asset-search .error {
+    flex-basis: 100%;
+  }
+
+  .asset-suggestions {
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .asset-suggestions li,
+  .asset-suggestions p {
+    padding: 11px 14px;
+  }
+
+  .top-actions {
+    display: none;
+  }
+
+  .top-actions-open {
+    display: grid;
+    gap: 8px;
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: calc(var(--nav-height) + 10px + env(safe-area-inset-bottom));
+    padding: 16px;
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: var(--highlight), var(--shadow-floating);
+  }
+
+  .top-actions-open .who {
+    order: -1;
+    margin: 0 0 4px;
+    color: var(--muted);
+  }
+
+  .top-actions-open button {
+    justify-content: center;
+    min-height: 46px;
+    border-color: var(--border);
+    border-radius: 12px;
+    font-weight: 600;
+  }
+
+  .bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    position: relative;
+    z-index: 2;
+    min-height: var(--nav-height);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+
+  .bottom-nav button {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 3px;
+    position: relative;
+    padding: 6px 4px;
+    background: none;
+    border: none;
+    border-radius: 14px;
+    box-shadow: none;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .bottom-nav button[aria-pressed='true'] {
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent);
+  }
+
+  .bottom-nav svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .bottom-nav-more svg {
+    stroke-width: 3;
+  }
+
+  .bottom-nav .side-count {
+    display: none;
+  }
+
+  .bottom-nav .side-count-open {
+    display: block;
+    position: absolute;
+    top: 3px;
+    left: calc(50% + 5px);
+    min-width: 18px;
+    padding: 0 5px;
+    background: var(--danger);
+    border: none;
+    border-radius: 999px;
+    color: var(--bg);
+    font-size: 10px;
+    line-height: 18px;
   }
 
   .side {
+    grid-template-rows: minmax(0, 1fr);
     border-left: none;
-    border-top: 1px solid var(--border);
+    box-shadow: none;
+  }
+
+  .side:not(.side-collapsed) {
+    position: absolute;
+    inset: 0;
+    width: auto;
+  }
+
+  .side-collapsed,
+  .side-bar {
+    display: none;
+  }
+
+  .panel-header {
+    padding: 12px 14px;
+  }
+
+  th,
+  td {
+    padding: 10px;
+  }
+
+  .zone-class {
+    min-width: 0;
+  }
+
+  .panel-header select,
+  .panel-header button {
+    min-height: 36px;
+    border-color: var(--border);
+    border-radius: 10px;
+  }
+
+  .alert-table tr {
+    gap: 8px 12px;
+    padding: 14px;
+  }
+
+  .alert-actions button {
+    min-width: 88px;
+    min-height: 38px;
+    border-color: var(--border);
+    border-radius: 10px;
+    font-weight: 600;
+  }
+
+  .alert-actions button + button {
+    margin-top: 6px;
+  }
+
+  .asset-detail,
+  .diagnostics {
+    left: 10px;
+    right: 10px;
+    width: auto;
+    border-radius: 16px;
+  }
+
+  .asset-detail {
+    top: auto;
+    bottom: 10px;
+    max-height: 55%;
+  }
+
+  .diagnostics {
+    top: 10px;
+    bottom: auto;
+    padding: 12px;
+  }
+
+  .map-legend,
+  .map-readout {
+    display: none;
   }
 }
 

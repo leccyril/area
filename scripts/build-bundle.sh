@@ -8,7 +8,7 @@ VERSIONS=("1.0.0" "1.1.0")
 PLATFORM="linux/amd64"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="${ROOT}/bundle"
-STAGE="${OUT}/perimeter"
+STAGE="${OUT}/area"
 WORK="$(mktemp -d)"
 trap 'rm -rf "${WORK}"' EXIT
 
@@ -22,8 +22,8 @@ for version in "${VERSIONS[@]}"; do
     mkdir -p "${WORK}/${version}"
     git -C "${ROOT}" archive "v${version}" backend console | tar -x -C "${WORK}/${version}"
     for component in backend console; do
-        docker build --platform "${PLATFORM}" -t "perimeter-${component}:${version}" "${WORK}/${version}/${component}"
-        images+=("perimeter-${component}:${version}")
+        docker build --platform "${PLATFORM}" -t "area-${component}:${version}" "${WORK}/${version}/${component}"
+        images+=("area-${component}:${version}")
     done
 done
 
@@ -35,7 +35,7 @@ cp "${WORK}/release/INSTALL.md" "${WORK}/release/docs/CR-1.md" "${WORK}/release/
 while read -r image; do
     docker pull --platform "${PLATFORM}" "${image}"
     images+=("${image}")
-done < <(grep -E '^\s+image:' "${STAGE}/compose.yaml" | grep -v perimeter- | awk '{print $2}' | sort -u)
+done < <(grep -E '^\s+image:' "${STAGE}/compose.yaml" | grep -v area- | awk '{print $2}' | sort -u)
 
 for image in "${images[@]}"; do
     architecture="$(docker image inspect "${image}" --format '{{.Os}}/{{.Architecture}}')"
@@ -43,9 +43,9 @@ for image in "${images[@]}"; do
 done
 
 docker save -o "${STAGE}/images.tar" "${images[@]}"
-tar -C "${OUT}" -czf "${OUT}/perimeter-bundle.tar.gz" perimeter
+tar -C "${OUT}" -czf "${OUT}/area-bundle.tar.gz" area
 rm -rf "${STAGE}"
-(cd "${OUT}" && sha256sum perimeter-bundle.tar.gz > SHA256SUMS)
+(cd "${OUT}" && sha256sum area-bundle.tar.gz > SHA256SUMS)
 
 echo "bundle ready in ${OUT}:"
 ls -lh "${OUT}"

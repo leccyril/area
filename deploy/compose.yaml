@@ -1,11 +1,12 @@
-name: perimeter
+name: area
 
 x-backend: &backend
-  image: perimeter-backend:${VERSION:-1.1.0}
+  image: area-backend:${VERSION:-1.1.0}
   restart: unless-stopped
   depends_on:
     migrate:
       condition: service_completed_successfully
+  # /run/perimeter is the only directory the v1.0.0 image prepares for the secrets volume; both versions use it.
   volumes:
     - generated-secrets:/run/perimeter:ro
     - ./secrets/users.json:/run/config/users.json:ro
@@ -25,7 +26,7 @@ x-backend: &backend
 
 services:
   init:
-    image: perimeter-backend:${VERSION:-1.1.0}
+    image: area-backend:${VERSION:-1.1.0}
     command: ["init-secrets"]
     restart: "no"
     volumes:
@@ -41,8 +42,8 @@ services:
         condition: service_completed_successfully
     command: ["postgres", "-c", "shared_buffers=512MB", "-c", "max_connections=60", "-c", "log_min_duration_statement=500"]
     environment:
-      POSTGRES_DB: perimeter
-      POSTGRES_USER: perimeter_owner
+      POSTGRES_DB: area
+      POSTGRES_USER: area_owner
       POSTGRES_PASSWORD_FILE: /run/perimeter/db-owner-password
     volumes:
       - db-data:/var/lib/postgresql/data
@@ -51,23 +52,23 @@ services:
     shm_size: 256m
     mem_limit: 2g
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "perimeter_owner", "-d", "perimeter"]
+      test: ["CMD", "pg_isready", "-U", "area_owner", "-d", "area"]
       interval: 3s
       timeout: 2s
       retries: 20
 
   migrate:
-    image: perimeter-backend:${VERSION:-1.1.0}
+    image: area-backend:${VERSION:-1.1.0}
     command: ["migrate"]
     restart: "no"
     depends_on:
       db:
         condition: service_healthy
     environment: &database-owner
-      DB_URL: jdbc:postgresql://db:5432/perimeter
-      DB_OWNER_USER: perimeter_owner
+      DB_URL: jdbc:postgresql://db:5432/area
+      DB_OWNER_USER: area_owner
       DB_OWNER_PASSWORD_FILE: /run/perimeter/db-owner-password
-      DB_APP_USER: perimeter_app
+      DB_APP_USER: area_app
       DB_APP_PASSWORD_FILE: /run/perimeter/db-app-password
       MIGRATE_TARGET: ${MIGRATE_TARGET:-latest}
     volumes:
@@ -79,18 +80,22 @@ services:
     <<: *backend
     environment:
       INSTANCE_ID: backend-1
-      DB_URL: jdbc:postgresql://db:5432/perimeter
+      DB_URL: jdbc:postgresql://db:5432/area
+      # Set here because the v1.0.0 image has another default role name.
+      DB_APP_USER: area_app
       USERS_FILE: /run/config/users.json
 
   backend-2:
     <<: *backend
     environment:
       INSTANCE_ID: backend-2
-      DB_URL: jdbc:postgresql://db:5432/perimeter
+      DB_URL: jdbc:postgresql://db:5432/area
+      # Set here because the v1.0.0 image has another default role name.
+      DB_APP_USER: area_app
       USERS_FILE: /run/config/users.json
 
   console:
-    image: perimeter-console:${VERSION:-1.1.0}
+    image: area-console:${VERSION:-1.1.0}
     restart: unless-stopped
     read_only: true
     tmpfs:

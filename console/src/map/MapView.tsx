@@ -13,6 +13,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import type { TrackPoint } from '../api/types';
 import { displayLon, formatCoordinate } from '../format';
 import { getAlerts } from '../state/alerts';
+import { isNarrowScreen } from '../state/sidePanel';
 import { allPositions, getPosition, positionsRevision } from '../state/positions';
 import { useTheme } from '../state/theme';
 import { useZones } from '../state/zones';
@@ -22,6 +23,7 @@ import {
   pointToGeoJson,
   trackToGeoJson,
   zoneLabelPosition,
+  zonesBounds,
   zonesToGeoJson,
 } from './geojson';
 import { setAssetIcons } from './icons';
@@ -29,6 +31,8 @@ import { applyMapTheme, mapStyle } from './style';
 
 const REFRESH_INTERVAL_MS = 500;
 const CLICK_TOLERANCE_PX = 6;
+// The zone labels stand above and beside their zone, so the fit leaves them room.
+const FIT_PADDING_PX = { top: 70, bottom: 24, left: 64, right: 64 };
 const INITIAL_CENTER: [number, number] = [173.5, 36.5];
 
 // The bundler renames the worker file, so MapLibre cannot find it next to its own module.
@@ -106,6 +110,7 @@ export function MapView({ selectedAssetId, track, onSelect }: Props) {
   const zones = useZones();
   const theme = useTheme();
   const themeRef = useRef(theme);
+  const fittedRef = useRef(false);
 
   useEffect(() => {
     selectedRef.current = selectedAssetId;
@@ -144,6 +149,7 @@ export function MapView({ selectedAssetId, track, onSelect }: Props) {
     return () => {
       window.clearInterval(timer);
       mapRef.current = null;
+      fittedRef.current = false;
       setReady(false);
       map.remove();
     };
@@ -160,6 +166,13 @@ export function MapView({ selectedAssetId, track, onSelect }: Props) {
     const map = mapRef.current;
     if (!map || !ready) return;
     setSourceData(map, 'zones', zonesToGeoJson(zones));
+    // A phone screen is too small for the default view, so it opens on all the zones; done once, so a
+    // zone refresh never undoes the operator's own zoom.
+    const bounds = fittedRef.current || !isNarrowScreen() ? null : zonesBounds(zones);
+    if (bounds) {
+      fittedRef.current = true;
+      map.fitBounds(bounds, { padding: FIT_PADDING_PX, animate: false });
+    }
     const markers = zones.flatMap((zone) => {
       const position = zoneLabelPosition(zone);
       if (!position) return [];

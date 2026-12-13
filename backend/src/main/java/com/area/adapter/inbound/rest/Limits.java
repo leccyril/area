@@ -1,7 +1,7 @@
 package com.area.adapter.inbound.rest;
 
 import com.area.core.entity.DomainException;
-import com.area.core.entity.ProblemCode;
+import com.area.core.entity.ErrorCode;
 
 final class Limits {
 
@@ -18,8 +18,8 @@ final class Limits {
                 return limit;
             }
         } catch (NumberFormatException e) {
-            throw new DomainException(ProblemCode.VALIDATION_FAILED, "limit must be an integer");
+            throw new DomainException(ErrorCode.VALIDATION_FAILED, "limit must be an integer");
         }
-        throw new DomainException(ProblemCode.VALIDATION_FAILED, "limit must be between 1 and " + maxLimit);
+        throw new DomainException(ErrorCode.VALIDATION_FAILED, "limit must be between 1 and " + maxLimit);
     }
 }

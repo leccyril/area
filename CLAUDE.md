@@ -6,16 +6,18 @@ Instructions given to the AI agent for this repository. It is a sanitised copy o
 ## What this is
 
 A position-feed backend, an operator map console and an offline delivery. Two backend instances share one
-PostgreSQL database behind a load balancer. `schema.yaml` is the authority for request and response shapes.
+PostgreSQL database behind a load balancer. `backend/src/main/resources/schema.yaml` is the authority for request
+and response shapes; the response classes are generated from it at build time.
 
 ## Commands
 
 ```bash
 cd backend && mvn test                       # unit + integration tests (needs Docker and JDK 21)
 cd console && npm ci && npm test && npm run build
-cd deploy && VERSION=dev docker compose up -d # needs images perimeter-backend:dev and perimeter-console:dev
+cd deploy && VERSION=dev docker compose up -d # needs images area-backend:dev and area-console:dev
 python3 tools/replay.py --speed max          # FEED_PASSWORD must be set
 scripts/build-bundle.sh                      # offline bundle for v1.0.0 and v1.1.0
+scripts/reset-data.sh --yes                  # empty the feed data between two runs (zones stay)
 ```
 
 ## Rules that must always hold
@@ -66,17 +68,33 @@ Alert rule:
 
 ```
 backend/src/main/java/com/area/
-  core/entity      domain records and the alert state machine (no framework types)
+  core/entity      domain classes, which are the Hibernate entities, and the alert state machine
   core/usecase     application services; transaction boundaries live here
   core/port        interfaces the use cases depend on
   adapter/inbound  REST controllers, SSE stream, database change listener
-  adapter/outbound JDBC stores, NOTIFY publisher
+  adapter/outbound `...Adapter` classes that implement the ports, Spring Data `...Repository` interfaces
   infrastructure   configuration, security, migrate/backfill commands
 ```
 
 - Controllers do no data access. Use cases own the transaction. No network call inside a transaction.
-- Plain SQL through `JdbcTemplate`; no ORM. Schema changes only as new Flyway migrations
+- The request and response classes of the contract are generated from `schema.yaml` by the OpenAPI generator
+  into `com.area.adapter.inbound.rest.contract` (suffix `Dto`, under `target/`, never committed or edited).
+  `ContractMapper` fills them from the domain. Controllers stay hand-written: they read parameters as text to
+  answer with the contract codes. Endpoints outside the contract keep hand-written records.
+- Persistence goes through Hibernate (Spring Data JPA). The classes of `core/entity` that map a table carry
+  the JPA annotations; there is no second entity class. Reads and simple writes use entities, JPQL or criteria.
+  An alert command returns a new instance and never changes the one it is called on; every entity that is only
+  written by a native statement is `@Immutable`. A statement that carries a rule (`ON CONFLICT`, ordered `FOR UPDATE`, the guarded
+  position upsert, batch inserts with `unnest`, `pg_notify`) is a native query through the same `EntityManager`.
+  An outbound class that implements a port is named `...Adapter` and delegates to a Spring Data `...Repository`;
+  a table without an entity (`report`, `ingest_counter`) is reached through the `EntityManager` in its adapter.
+  No class is named after the database product.
+  Three places stay on plain JDBC: `ChangeListener` (`LISTEN` needs its own driver connection), the
+  migrate, backfill and init commands (they run without Spring) and the `/health` probe.
+  Hibernate never creates or changes the schema (`ddl-auto: none`). Schema changes only as new Flyway migrations
   (`backend/src/main/resources/db/migration`); an applied migration is never edited.
+- The primary key column of every table is `id`; a column that points to another table keeps the
+  `<table>_id` name (`alert.asset_id`, `asset_position.report_id`).
 - A rule that can be a database constraint is a database constraint. Never protect a rule with an in-memory
   lock or cache: the other instance does not see it.
 - Console: positions live outside React; React state is for alerts, selection, session and connection.
@@ -106,7 +124,8 @@ backend/src/main/java/com/area/
 
 - Small commits, `type(scope): what changed`, with the reason in the body. Never squash; never amend a
   pushed commit. Releases are tagged `v1.0.0` and `v1.1.0`.
-- Do not push and do not create tags or releases without being asked.
+- The AI agent never commits and never pushes. It never creates, moves or deletes a tag or a release either.
+  It leaves the changes in the working tree and says what is ready; the author commits.
 
 ## After changing Java code
 

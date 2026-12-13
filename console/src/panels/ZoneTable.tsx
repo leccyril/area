@@ -93,7 +93,7 @@ export function ZoneTable({ onSelectAsset }: Props) {
                 <Fragment key={zone.zoneId}>
                   <tr>
                     <th scope="row">
-                      {zone.name} <span className="muted">{zone.zoneId}</span>
+                      {zone.name} <span className="muted nowrap">{zone.zoneId}</span>
                     </th>
                     <td>
                       <span className={`zone-class zone-class-${zone.zoneClass.toLowerCase()}`}>

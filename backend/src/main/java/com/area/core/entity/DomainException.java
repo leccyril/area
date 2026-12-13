@@ -2,14 +2,14 @@ package com.area.core.entity;
 
 public class DomainException extends RuntimeException {
 
-    private final ProblemCode code;
+    private final ErrorCode code;
 
-    public DomainException(ProblemCode code, String detail) {
+    public DomainException(ErrorCode code, String detail) {
         super(detail);
         this.code = code;
     }
 
-    public ProblemCode code() {
+    public ErrorCode code() {
         return code;
     }
 }

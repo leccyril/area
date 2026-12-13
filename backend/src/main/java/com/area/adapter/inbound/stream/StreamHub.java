@@ -1,12 +1,11 @@
 package com.area.adapter.inbound.stream;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.area.adapter.inbound.rest.AlertDto;
-import com.area.adapter.inbound.rest.AssetPositionDto;
+import com.area.adapter.inbound.rest.ContractMapper;
 import com.area.core.usecase.AlertQueryUseCase;
 import com.area.core.usecase.AssetQueryUseCase;
 import com.area.infrastructure.properties.AppProperties;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -136,10 +135,10 @@ public class StreamHub implements SmartLifecycle {
             return;
         }
         if (!alertIds.isEmpty()) {
-            broadcast(event("alerts", alerts.getAll(List.copyOf(alertIds)).stream().map(AlertDto::of).toList()));
+            broadcast(event("alerts", alerts.getAll(List.copyOf(alertIds)).stream().map(ContractMapper::alert).toList()));
         }
         if (!assetIds.isEmpty()) {
-            broadcast(event("positions", assets.currentOf(assetIds).stream().map(AssetPositionDto::of).toList()));
+            broadcast(event("positions", assets.currentOf(assetIds).stream().map(ContractMapper::assetPosition).toList()));
         }
     }
 

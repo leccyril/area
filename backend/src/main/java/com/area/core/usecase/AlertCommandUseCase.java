@@ -4,7 +4,7 @@ import com.area.core.entity.Alert;
 import com.area.core.entity.AuditAction;
 import com.area.core.entity.AuditEntry;
 import com.area.core.entity.DomainException;
-import com.area.core.entity.ProblemCode;
+import com.area.core.entity.ErrorCode;
 import com.area.core.entity.User;
 import com.area.core.port.AlertStore;
 import com.area.core.port.AuditStore;
@@ -54,13 +54,15 @@ public class AlertCommandUseCase {
 
     private Alert transition(long alertId, User caller, AuditAction action, Instant at, Function<Alert, Alert> command) {
         Alert before = alerts.lockById(alertId)
-                .orElseThrow(() -> new DomainException(ProblemCode.NOT_FOUND, "No alert " + alertId));
+                .orElseThrow(() -> new DomainException(ErrorCode.NOT_FOUND, "No alert " + alertId));
         Alert after = command.apply(before);
         if (after == before) {
             return before;
         }
+        // Built before the update: the store writes the new state into the locked instance, which is `before`.
+        AuditEntry entry = new AuditEntry(at, caller.username(), action, before.status(), after.status());
         alerts.update(after);
-        audit.append(alertId, new AuditEntry(at, caller.username(), action, before.status(), after.status()));
+        audit.append(alertId, entry);
         publisher.alertsChanged(List.of(alertId));
         return after;
     }
@@ -72,7 +74,7 @@ public class AlertCommandUseCase {
     private static void requireValidNote(String note) {
         boolean valid = note != null && !note.isBlank() && note.codePointCount(0, note.length()) <= MAX_NOTE_LENGTH;
         if (!valid) {
-            throw new DomainException(ProblemCode.VALIDATION_FAILED, "note must have 1 to 500 characters");
+            throw new DomainException(ErrorCode.VALIDATION_FAILED, "note must have 1 to 500 characters");
         }
     }
 }
