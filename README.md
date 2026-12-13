@@ -238,8 +238,9 @@ What depends on PostgreSQL, and what I would do on MariaDB or MySQL:
 - **Users are read at start-up** from the mounted file and kept in memory with bcrypt hashes. Changing a user
   needs a restart of both instances. There is no login throttling.
 - **Tokens** are signed with one shared key and cannot be revoked before they expire (8 hours).
-- **nginx has no active health check** in the open-source version; a failed instance is detected by a failed
-  request, which is retried on the other instance.
+- **nginx has no active health check** in the open-source version. A request sent to a stopped instance is
+  refused at once and retried on the other one; an instance that accepts connections but does not answer
+  costs each request sent to it the read timeout.
 - **One database** is a single point of failure; replication is out of scope.
 - `report` is one table. At 500 million rows I would partition it by time.
 - **Console checks not done**: a resolve that succeeds was not clicked through (the refusals were), the
@@ -286,7 +287,12 @@ reviewed them, ran the system and the measurements, and I own every line.
    removing the audit write, which the test catches.
 6. *A measurement artefact reported as a failure.* The first upgrade rehearsal counted one failed request: a
    404 from the probe reading an asset before writing it. The probe was fixed rather than the number ignored.
-7. *A wrong count in the analysis.* The first tally of rejected lines was 875; the file has 863. Lines wrong
+7. *A rolling upgrade that passed by luck.* The generated load balancer configuration set an instance aside
+   for 3 seconds after one refused connection. The first rehearsal showed no failed request. The same steps
+   from the offline bundle returned twelve 502 responses: the second instance was stopped while the first,
+   already healthy, was still set aside. Noticed because the replay tool reported HTTP errors; fixed with
+   `max_fails=0` and checked by replacing both instances four times in a row under traffic.
+8. *A wrong count in the analysis.* The first tally of rejected lines was 875; the file has 863. Lines wrong
    in two fields were counted twice. The classification now follows the order of the contract.
 
 TODO(author): review this section and adjust it to what you did yourself.

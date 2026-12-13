@@ -82,8 +82,15 @@ of this change; the released baseline (V1 to V3) is never rolled back or edited.
 ## Result of the rehearsal
 
 Steps 1 to 6 on a loaded v1.0.0 (216,000 reports) with a replay at 600 lines per second and a probe sending
-reads and writes: 24,596 probe requests and 240 replay batches, **no failed request, no retry**. Each
-instance was replaced in about 12 seconds; the DDL steps took under 3 seconds each including start-up.
+reads and writes: 24,596 probe requests and 240 replay batches, no failed request. Each instance was replaced
+in about 12 seconds; the DDL steps took under 3 seconds each including start-up. The way back (rollback 7, 6,
+5, instances to v1.0.0, rollback 4) under the same probe: 13,103 requests, none failed.
+
+The same steps from the offline bundle first gave twelve 502 responses in one second: the load balancer had
+set the first instance aside for 3 seconds after a refused connection, and the second instance was stopped
+inside that window. The first rehearsal had passed on timing alone. The load balancer no longer sets an
+instance aside (`max_fails=0`); with that, both instances were replaced four times in a row under 1,200
+replay batches with **no failed request**.
 
 ## Later, in another release
 
