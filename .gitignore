@@ -6,8 +6,8 @@ dist/
 .vscode/
 *.iml
 .env
-secrets/*
-!secrets/.gitkeep
+deploy/secrets/*
+!deploy/secrets/.gitkeep
 candidate-pack/
 bundle/
 .claude/

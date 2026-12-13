@@ -20,21 +20,22 @@ public final class MigrationCommand {
     }
 
     public static void run(Map<String, String> environment) throws SQLException {
-        String url = required(environment, "DB_URL");
-        String owner = required(environment, "DB_OWNER_USER");
-        String ownerPassword = required(environment, "DB_OWNER_PASSWORD");
-        String appRole = required(environment, "DB_APP_USER");
+        Settings settings = new Settings(environment);
+        String url = settings.required("DB_URL");
+        String owner = settings.required("DB_OWNER_USER");
+        String ownerPassword = settings.required("DB_OWNER_PASSWORD");
+        String appRole = settings.required("DB_APP_USER");
         if (!ROLE_NAME.matcher(appRole).matches()) {
             throw new IllegalArgumentException("DB_APP_USER is not a valid role name");
         }
         try (Connection connection = DriverManager.getConnection(url, owner, ownerPassword)) {
-            ensureAppRole(connection, appRole, required(environment, "DB_APP_PASSWORD"));
+            ensureAppRole(connection, appRole, settings.required("DB_APP_PASSWORD"));
         }
         MigrateResult result = Flyway.configure()
                 .dataSource(url, owner, ownerPassword)
                 .locations("classpath:db/migration")
                 .placeholders(Map.of("appRole", appRole))
-                .target(environment.getOrDefault("MIGRATE_TARGET", LATEST))
+                .target(settings.optional("MIGRATE_TARGET", LATEST))
                 .load()
                 .migrate();
         System.out.println("{\"message\":\"migration finished\",\"schemaVersion\":\"" + result.targetSchemaVersion
@@ -57,13 +58,5 @@ public final class MigrationCommand {
 
     private static String quoteLiteral(String value) {
         return "'" + value.replace("'", "''") + "'";
-    }
-
-    private static String required(Map<String, String> environment, String name) {
-        String value = environment.get(name);
-        if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException(name + " is required");
-        }
-        return value;
     }
 }
