@@ -2,6 +2,7 @@ package dev.perimeter.support;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import dev.perimeter.PerimeterApplication;
 import dev.perimeter.infrastructure.migration.MigrationCommand;
 import java.io.IOException;
 import java.net.URI;
@@ -12,10 +13,20 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.core.env.Environment;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -28,6 +39,10 @@ public abstract class IntegrationTest {
     protected static final String FEED = "feed";
     protected static final String SUPERVISOR = "sup01";
     protected static final String PASSWORD = "test-password";
+    protected static final double INSIDE_ALPHA_LAT = 38.3;
+    protected static final double INSIDE_ALPHA_LON = 168.4;
+    protected static final double OUTSIDE_LAT = 20.0;
+    protected static final double OUTSIDE_LON = 150.0;
     private static final String APP_ROLE = "perimeter_app";
     private static final String APP_PASSWORD = "app-test-password";
 
@@ -56,6 +71,11 @@ public abstract class IntegrationTest {
 
     @Autowired
     protected JdbcTemplate appJdbc;
+
+    @Autowired
+    private Environment environment;
+
+    private static ConfigurableApplicationContext secondInstance;
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) throws IOException {
@@ -101,6 +121,74 @@ public abstract class IntegrationTest {
                     .build());
             return body(response).get("accessToken").asText();
         });
+    }
+
+    protected synchronized int secondInstancePort() {
+        if (secondInstance == null) {
+            secondInstance = new SpringApplicationBuilder(PerimeterApplication.class)
+                    .run(
+                            "--spring.datasource.url=" + environment.getProperty("spring.datasource.url"),
+                            "--spring.datasource.username=" + APP_ROLE,
+                            "--spring.datasource.password=" + APP_PASSWORD,
+                            "--app.users-file=" + environment.getProperty("app.users-file"),
+                            "--app.jwt-secret-file=" + environment.getProperty("app.jwt-secret-file"),
+                            "--app.instance-id=second",
+                            "--server.port=0",
+                            "--management.server.port=0",
+                            "--spring.jmx.enabled=false");
+        }
+        return Integer.parseInt(secondInstance.getEnvironment().getProperty("local.server.port"));
+    }
+
+    protected int[] bothInstancePorts() {
+        return new int[] {port, secondInstancePort()};
+    }
+
+    protected <T> List<T> inParallel(List<Callable<T>> tasks) {
+        CountDownLatch start = new CountDownLatch(1);
+        try (ExecutorService executor = Executors.newFixedThreadPool(tasks.size())) {
+            List<Future<T>> futures = new ArrayList<>();
+            for (Callable<T> task : tasks) {
+                futures.add(executor.submit(() -> {
+                    start.await();
+                    return task.call();
+                }));
+            }
+            start.countDown();
+            List<T> results = new ArrayList<>();
+            for (Future<T> future : futures) {
+                results.add(future.get());
+            }
+            return results;
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    protected HttpResponse<String> ingestOn(int instancePort, String ndjson) {
+        return send(HttpRequest.newBuilder(URI.create("http://localhost:" + instancePort + "/api/v1/reports/batch"))
+                .header("Authorization", "Bearer " + token(FEED))
+                .header("Content-Type", "application/x-ndjson")
+                .POST(HttpRequest.BodyPublishers.ofString(ndjson))
+                .build());
+    }
+
+    protected HttpResponse<String> postOn(int instancePort, String username, String path, String jsonBody) {
+        return send(HttpRequest.newBuilder(URI.create("http://localhost:" + instancePort + path))
+                .header("Authorization", "Bearer " + token(username))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
+                .build());
+    }
+
+    protected long count(String sql, Object... arguments) {
+        Long value = ownerJdbc().queryForObject(sql, Long.class, arguments);
+        return value == null ? 0 : value;
+    }
+
+    protected String openAlertFor(String assetId) {
+        ingest(report("trigger-" + assetId, assetId, "2026-11-02T06:00:00.000Z", INSIDE_ALPHA_LAT, INSIDE_ALPHA_LON));
+        return body(get(operator(1), "/api/v1/alerts?assetId=" + assetId)).get("items").get(0).get("alertId").asText();
     }
 
     protected HttpResponse<String> get(String username, String path) {
