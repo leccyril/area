@@ -376,12 +376,13 @@ caption {
   border-style: dashed;
 }
 
-.alert-actions {
-  white-space: nowrap;
+.alert-actions button {
+  display: block;
+  width: 100%;
 }
 
 .alert-actions button + button {
-  margin-left: 4px;
+  margin-top: 4px;
 }
 
 .alert-extra td {

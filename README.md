@@ -164,23 +164,23 @@ and the proxy hop.
 
 **Upgrade.** See the rehearsal in [docs/CR-1.md](docs/CR-1.md).
 
-**Console.** Chrome on the same laptop, 3,050 assets on the map. The diagnostics panel of the console counts
-main-thread tasks over 50 ms with `PerformanceObserver('longtask')` and shows the update rate.
+**Console.** Chrome on the same laptop, against the full stack installed from the bundle, with
+`python3 tools/replay.py --speed 5` on an empty database (about 1,500 lines per second). The diagnostics
+panel of the console counts main-thread tasks over 50 ms with `PerformanceObserver('longtask')` and shows
+the update rate.
 
-| Stream | Duration and activity | Long tasks | Longest |
+| Stream | Activity | Long tasks | Longest |
 |---|---|---|---|
-| Real replay, about 120 updates/s | 20 s, zoom, pan, scrolling the alert list | 2 | 57 ms |
-| Synthetic stream, 1,500 updates/s (375 positions every 250 ms) | same | 2 | **61 ms** |
+| 1,430 to 1,690 position updates/s, 3,000 assets | 40 s with zoom, pan and scrolling the alert list | 1 | **68 ms** |
 
-The 1,500 updates per second came from a small stand-in for the stream, because the replay through the real
-backend did not reach that rate in a way I could hold steady; REST calls still went to the real backend.
-One machine and short runs: this is a check, not a soak test.
+One machine and one short run: a check, not a soak test.
 
-Accessibility: every control is a native button, input, select or dialog and is reachable by keyboard with
-a visible focus ring; status and zone class are text, not colour alone; errors use `role="alert"` and the
-connection badge `role="status"`; new alerts are announced in batches so a burst does not flood a screen
-reader; the zones table gives the same information as the map (zone, class, assets inside). Checked by
-keyboard and by reading the accessibility tree. Not done: a run with a screen reader and an automated audit.
+Accessibility: every control is a native button, input, select or dialog with a visible focus ring; action
+buttons carry full names ("Claim alert 5, asset AST-00879 in Golf Sector"); status and zone class are text,
+not colour alone; errors use `role="alert"` and the connection badge `role="status"`; new alerts are
+announced in batches so a burst does not flood a screen reader; the zones table gives the same information
+as the map (zone, class, assets inside). Checked by tabbing through the alert list and by reading the
+accessibility tree. Not done: a full keyboard-only session, a screen reader run, an automated contrast audit.
 
 ## Building inside the air gap
 
@@ -243,9 +243,10 @@ What depends on PostgreSQL, and what I would do on MariaDB or MySQL:
   costs each request sent to it the read timeout.
 - **One database** is a single point of failure; replication is out of scope.
 - `report` is one table. At 500 million rows I would partition it by time.
-- **Console checks not done**: a resolve that succeeds was not clicked through (the refusals were), the
-  `resync` event and the 25-second silence watchdog were not provoked in a browser, and the supervisor-only
-  actions were not exercised in the interface.
+- **Console checks not done**: the `resync` event and the 25-second silence watchdog were not provoked in a
+  browser. Sign-in, claim, resolve, a lost claim race, release by a supervisor and reconnection were.
+- **Tag v1.0.0 carries the first load balancer file**, which could answer 502 for a second during a rolling
+  restart. The bundle ships the v1.1.0 deployment files for both versions, so an installed v1.0.0 has the fix.
 - The map has no basemap: the environment has no tile source, so zones and assets are drawn on a plain
   background with a coordinate readout.
 - Not done: Kubernetes manifests, CI pipeline, clustering of assets at low zoom.
@@ -273,15 +274,14 @@ reviewed them, ran the system and the measurements, and I own every line.
    `INSERT` on `asset`, but the ingestion locks asset rows with `SELECT ... FOR UPDATE`, which needs `UPDATE`.
    Every batch failed with a 500. Noticed on the first end-to-end test; the grant was added.
 2. *A green build that ran no integration test.* The integration tests were named `*IT`, which `mvn test`
-   does not run by default, so the build passed with stale reports. Noticed because the report listed a test
-   class that had been deleted; Surefire now includes `*IT`.
+   does not run by default: the build passed without running them. Noticed when reading the test report;
+   Surefire now includes `*IT`.
 3. *Errors outside the contract.* With Spring's problem-details support switched on, an unknown route was
    answered by the framework without the `code` member. Noticed by the contract test; the support is switched
    off and a fallback error controller was added.
-4. *A migration that would have locked the table.* The first contract step added the check `NOT VALID` and
-   validated it in the same migration. A migration is one transaction, so the exclusive lock would have been
-   held for the whole scan of 500 million rows. Noticed when writing down what each step locks; it is now
-   three migrations.
+4. *An offline build that could not work.* The generated Dockerfile ran `mvn dependency:go-offline` and then
+   `mvn -o package`. The offline step failed: `go-offline` does not fetch everything the plugins need.
+   Noticed on the first image build; the `-o` was removed, and the point is in the air-gap note above.
 5. *A test that could not fail.* To check the R5 test I broke the code by swallowing the audit error; the
    test still passed, because PostgreSQL aborts the transaction after any error. The check was redone by
    removing the audit write, which the test catches.
@@ -292,7 +292,9 @@ reviewed them, ran the system and the measurements, and I own every line.
    from the offline bundle returned twelve 502 responses: the second instance was stopped while the first,
    already healthy, was still set aside. Noticed because the replay tool reported HTTP errors; fixed with
    `max_fails=0` and checked by replacing both instances four times in a row under traffic.
-8. *A wrong count in the analysis.* The first tally of rejected lines was 875; the file has 863. Lines wrong
-   in two fields were counted twice. The classification now follows the order of the contract.
+8. *A test set-up that silently used the wrong database password.* The second application instance of the
+   parallel tests was configured through `SpringApplicationBuilder.properties()`, which has the lowest
+   precedence, so the value of `application.yaml` won and the instance could not connect. Noticed because the
+   two-instance tests failed at start-up; the values are now passed as command-line arguments.
 
 TODO(author): review this section and adjust it to what you did yourself.
