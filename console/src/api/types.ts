@@ -30,7 +30,10 @@ export interface TrackPoint {
   lat: number;
   lon: number;
   source?: string | null;
+  sourceType: SourceType;
 }
+
+export type SourceType = 'SATELLITE' | 'GROUND' | 'MOBILE' | 'UNKNOWN';
 
 export type AlertStatus = 'OPEN' | 'CLAIMED' | 'RESOLVED';
 

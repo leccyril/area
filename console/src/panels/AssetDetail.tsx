@@ -1,4 +1,5 @@
 import { formatCoordinate, formatTime } from '../format';
+import { sourceTypeLabel, sourceTypeOf } from '../sourceType';
 import type { AssetDetailState } from '../state/useAssetDetail';
 
 const TABLE_ROWS = 15;
@@ -38,6 +39,8 @@ export function AssetDetail({ detail, onClose }: Props) {
           <dd>{formatNumber(latest.headingDeg, '°')}</dd>
           <dt>Source</dt>
           <dd>{latest.source ?? 'unknown'}</dd>
+          <dt>Source type</dt>
+          <dd>{sourceTypeLabel(sourceTypeOf(latest.source))}</dd>
           <dt>Report</dt>
           <dd>{latest.reportId}</dd>
         </dl>
@@ -56,6 +59,7 @@ export function AssetDetail({ detail, onClose }: Props) {
             <th scope="col">Observed</th>
             <th scope="col">Position</th>
             <th scope="col">Source</th>
+            <th scope="col">Source type</th>
           </tr>
         </thead>
         <tbody>
@@ -64,6 +68,7 @@ export function AssetDetail({ detail, onClose }: Props) {
               <td>{formatTime(point.observedAt)}</td>
               <td>{formatCoordinate(point.lat, point.lon)}</td>
               <td>{point.source ?? ''}</td>
+              <td>{sourceTypeLabel(point.sourceType)}</td>
             </tr>
           ))}
         </tbody>

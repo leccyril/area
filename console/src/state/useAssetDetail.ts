@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { fetchAsset, fetchTrack } from '../api/client';
 import type { AssetPosition, TrackPoint } from '../api/types';
+import { sourceTypeOf } from '../sourceType';
 import { getPosition } from './positions';
 
 const TRACK_WINDOW_MS = 15 * 60 * 1000;
@@ -29,7 +30,7 @@ function follow(state: AssetDetailState, latest: AssetPosition | undefined): Ass
   const last = state.track[state.track.length - 1];
   if (state.loading || (last && latest.observedAt <= last.observedAt)) return { ...state, latest };
   const { reportId, observedAt, lat, lon, source } = latest;
-  return { ...state, latest, track: [...state.track, { reportId, observedAt, lat, lon, source }] };
+  return { ...state, latest, track: [...state.track, { reportId, observedAt, lat, lon, source, sourceType: sourceTypeOf(source) }] };
 }
 
 async function loadTrack(assetId: string, signal: AbortSignal) {
