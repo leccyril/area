@@ -3,6 +3,7 @@
   --surface: #121821;
   --surface-raised: #1a2230;
   --border: #2a3646;
+  --control-border: #6b7c93;
   --text: #dbe3ec;
   --muted: #9aa7b8;
   --accent: #6cb6ff;
@@ -63,7 +64,7 @@ textarea {
   font: inherit;
   color: var(--text);
   background: var(--surface-raised);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 2px;
   padding: 3px 8px;
 }

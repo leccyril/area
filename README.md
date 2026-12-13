@@ -24,7 +24,7 @@ FEED_PASSWORD=... python3 tools/replay.py --speed max       # console on http://
 ```
 
 Tests: `cd backend && mvn test` (50 tests, needs Docker for PostgreSQL; report in
-`backend/target/surefire-reports`) and `cd console && npm ci && npm test` (22 tests).
+`backend/target/surefire-reports`) and `cd console && npm ci && npm test` (25 tests).
 Bundle: `scripts/build-bundle.sh` builds both tags for linux/amd64 into `bundle/`.
 
 ## Architecture and data flow
@@ -180,7 +180,9 @@ buttons carry full names ("Claim alert 5, asset AST-00879 in Golf Sector"); stat
 not colour alone; errors use `role="alert"` and the connection badge `role="status"`; new alerts are
 announced in batches so a burst does not flood a screen reader; the zones table gives the same information
 as the map (zone, class, assets inside). Checked by tabbing through the alert list and by reading the
-accessibility tree. Not done: a full keyboard-only session, a screen reader run, an automated contrast audit.
+accessibility tree. Contrast was computed from the colour tokens: text is at least 5.7:1 on every surface;
+the boundary of buttons and fields was 1.3:1 and is now 3.7:1 or more. Not done: a full keyboard-only
+session, a screen reader run, a contrast check of the map layers.
 
 ## Building inside the air gap
 
@@ -243,8 +245,9 @@ What depends on PostgreSQL, and what I would do on MariaDB or MySQL:
   costs each request sent to it the read timeout.
 - **One database** is a single point of failure; replication is out of scope.
 - `report` is one table. At 500 million rows I would partition it by time.
-- **Console checks not done**: the `resync` event and the 25-second silence watchdog were not provoked in a
-  browser. Sign-in, claim, resolve, a lost claim race, release by a supervisor and reconnection were.
+- **Console checks done by test only**: the `resync` event and the 25-second silence watchdog are covered by
+  `connection.test.ts`, not provoked in a browser. Sign-in, claim, resolve, a lost claim race, release by a
+  supervisor and reconnection were exercised in a browser.
 - **Tag v1.0.0 carries the first load balancer file**, which could answer 502 for a second during a rolling
   restart. The bundle ships the v1.1.0 deployment files for both versions, so an installed v1.0.0 has the fix.
 - The map has no basemap: the environment has no tile source, so zones and assets are drawn on a plain
