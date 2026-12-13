@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Position feed API (fixed contract)
-  version: 1.0.0
+  version: 1.1.0
   description: |
     Fixed external contract of the position feed and alert API.
     Implement these endpoints exactly as described. Automated checks call them.
@@ -152,6 +152,10 @@ paths:
         - { name: assetId, in: path, required: true, schema: { type: string } }
         - { name: from, in: query, schema: { type: string, format: date-time } }
         - { name: to, in: query, schema: { type: string, format: date-time } }
+        - name: sourceType
+          in: query
+          description: Only points of this source type. An unknown value is refused with 400 VALIDATION_FAILED.
+          schema: { $ref: "#/components/schemas/SourceType" }
         - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 5000, default: 500 } }
       responses:
         "200":
@@ -376,15 +380,22 @@ components:
         speedKn: { type: number, nullable: true }
         headingDeg: { type: number, nullable: true }
         source: { type: string, nullable: true }
+    SourceType:
+      type: string
+      description: |
+        Derived from the prefix of `source`: SAT is SATELLITE, GND is GROUND, MOB is MOBILE.
+        Any other value, or no source, is UNKNOWN.
+      enum: [SATELLITE, GROUND, MOBILE, UNKNOWN]
     TrackPoint:
       type: object
-      required: [reportId, observedAt, lat, lon]
+      required: [reportId, observedAt, lat, lon, sourceType]
       properties:
         reportId: { type: string }
         observedAt: { type: string, format: date-time }
         lat: { type: number }
         lon: { type: number }
         source: { type: string, nullable: true }
+        sourceType: { $ref: "#/components/schemas/SourceType" }
     AlertStatus:
       type: string
       enum: [OPEN, CLAIMED, RESOLVED]

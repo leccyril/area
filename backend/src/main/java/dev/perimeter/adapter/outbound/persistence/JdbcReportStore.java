@@ -2,6 +2,7 @@ package dev.perimeter.adapter.outbound.persistence;
 
 import dev.perimeter.core.entity.Page;
 import dev.perimeter.core.entity.Report;
+import dev.perimeter.core.entity.SourceType;
 import dev.perimeter.core.entity.TrackPoint;
 import dev.perimeter.core.port.ReportStore;
 import java.sql.Timestamp;
@@ -16,17 +17,23 @@ import org.springframework.stereotype.Repository;
 public class JdbcReportStore implements ReportStore {
 
     private static final String INSERT_NEW = """
-            INSERT INTO report (report_id, asset_id, observed_at, lat, lon, kind, speed_kn, heading_deg, source)
-            SELECT * FROM unnest(?::text[], ?::text[], ?::timestamptz[], ?::float8[], ?::float8[],
-                                 ?::text[], ?::float8[], ?::float8[], ?::text[])
+            INSERT INTO report (report_id, asset_id, observed_at, lat, lon, kind, speed_kn, heading_deg, source,
+                                source_type)
+            SELECT report_id, asset_id, observed_at, lat, lon, kind, speed_kn, heading_deg, source,
+                   report_source_type(source)
+            FROM unnest(?::text[], ?::text[], ?::timestamptz[], ?::float8[], ?::float8[],
+                        ?::text[], ?::float8[], ?::float8[], ?::text[])
+                 AS t(report_id, asset_id, observed_at, lat, lon, kind, speed_kn, heading_deg, source)
             ON CONFLICT (report_id) DO NOTHING
             RETURNING report_id
             """;
 
     private static final String FIND_TRACK = """
-            SELECT report_id, observed_at, lat, lon, source
+            SELECT report_id, observed_at, lat, lon, source,
+                   coalesce(source_type, report_source_type(source)) AS source_type
             FROM report
             WHERE asset_id = ? AND observed_at >= ? AND observed_at <= ?
+              AND (?::text IS NULL OR coalesce(source_type, report_source_type(source)) = ?)
             ORDER BY observed_at, report_id
             LIMIT ?
             """;
@@ -62,12 +69,14 @@ public class JdbcReportStore implements ReportStore {
     }
 
     @Override
-    public Page<TrackPoint> findTrack(String assetId, Instant from, Instant to, int limit) {
+    public Page<TrackPoint> findTrack(String assetId, TrackFilter filter, int limit) {
+        String sourceType = filter.sourceType() == null ? null : filter.sourceType().name();
         List<TrackPoint> rows = jdbc.query(FIND_TRACK,
                 (row, index) -> new TrackPoint(row.getString("report_id"), row.getTimestamp("observed_at").toInstant(),
-                        row.getDouble("lat"), row.getDouble("lon"), row.getString("source")),
-                assetId, Timestamp.from(from == null ? MIN_INSTANT : from), Timestamp.from(to == null ? MAX_INSTANT : to),
-                limit + 1);
+                        row.getDouble("lat"), row.getDouble("lon"), row.getString("source"),
+                        SourceType.valueOf(row.getString("source_type"))),
+                assetId, Timestamp.from(filter.from() == null ? MIN_INSTANT : filter.from()),
+                Timestamp.from(filter.to() == null ? MAX_INSTANT : filter.to()), sourceType, sourceType, limit + 1);
         return Page.ofOverfetched(rows, limit);
     }
 }

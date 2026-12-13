@@ -51,12 +51,7 @@ public abstract class IntegrationTest {
     static {
         POSTGRES.start();
         try {
-            MigrationCommand.run(Map.of(
-                    "DB_URL", POSTGRES.getJdbcUrl(),
-                    "DB_OWNER_USER", POSTGRES.getUsername(),
-                    "DB_OWNER_PASSWORD", POSTGRES.getPassword(),
-                    "DB_APP_USER", APP_ROLE,
-                    "DB_APP_PASSWORD", APP_PASSWORD));
+            MigrationCommand.run(ownerSettings());
         } catch (SQLException e) {
             throw new IllegalStateException(e);
         }
@@ -100,6 +95,16 @@ public abstract class IntegrationTest {
                 TRUNCATE alert_audit, alert, asset_position, asset, report, rejected_line, ingest_counter RESTART IDENTITY;
                 ALTER TABLE alert_audit ENABLE TRIGGER alert_audit_append_only;
                 """);
+    }
+
+    protected static Map<String, String> ownerSettings() {
+        return Map.of(
+                "DB_URL", POSTGRES.getJdbcUrl(),
+                "DB_OWNER_USER", POSTGRES.getUsername(),
+                "DB_OWNER_PASSWORD", POSTGRES.getPassword(),
+                "DB_APP_USER", APP_ROLE,
+                "DB_APP_PASSWORD", APP_PASSWORD,
+                "BACKFILL_MIN_PAUSE_MS", "0");
     }
 
     protected JdbcTemplate ownerJdbc() {

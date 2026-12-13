@@ -5,7 +5,9 @@ import dev.perimeter.core.entity.BoundingBox;
 import dev.perimeter.core.entity.DomainException;
 import dev.perimeter.core.entity.Page;
 import dev.perimeter.core.entity.ProblemCode;
+import dev.perimeter.core.entity.SourceType;
 import dev.perimeter.core.entity.TrackPoint;
+import dev.perimeter.core.port.ReportStore;
 import dev.perimeter.core.usecase.AssetQueryUseCase;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -45,10 +47,23 @@ public class AssetController {
     @GetMapping("/api/v1/assets/{assetId}/track")
     public ItemsPage<TrackPointDto> track(@PathVariable String assetId,
             @RequestParam(required = false) String from, @RequestParam(required = false) String to,
-            @RequestParam(required = false) String limit) {
-        Page<TrackPoint> page = assets.track(assetId, ApiTime.parseOptional("from", from),
-                ApiTime.parseOptional("to", to), Limits.resolve(limit, DEFAULT_TRACK, MAX_TRACK));
+            @RequestParam(required = false) String sourceType, @RequestParam(required = false) String limit) {
+        ReportStore.TrackFilter filter = new ReportStore.TrackFilter(
+                ApiTime.parseOptional("from", from), ApiTime.parseOptional("to", to), parseSourceType(sourceType));
+        Page<TrackPoint> page = assets.track(assetId, filter, Limits.resolve(limit, DEFAULT_TRACK, MAX_TRACK));
         return new ItemsPage<>(page.items().stream().map(TrackPointDto::of).toList(), page.truncated());
+    }
+
+    private static SourceType parseSourceType(String sourceType) {
+        if (sourceType == null) {
+            return null;
+        }
+        try {
+            return SourceType.valueOf(sourceType);
+        } catch (IllegalArgumentException e) {
+            throw new DomainException(ProblemCode.VALIDATION_FAILED,
+                    "sourceType must be SATELLITE, GROUND, MOBILE or UNKNOWN");
+        }
     }
 
     private static BoundingBox parseBox(String bbox) {
@@ -89,11 +104,12 @@ public class AssetController {
     public record ItemsPage<T>(List<T> items, boolean truncated) {
     }
 
-    public record TrackPointDto(String reportId, String observedAt, double lat, double lon, String source) {
+    public record TrackPointDto(String reportId, String observedAt, double lat, double lon, String source,
+            String sourceType) {
 
         static TrackPointDto of(TrackPoint point) {
             return new TrackPointDto(point.reportId(), ApiTime.format(point.observedAt()), point.lat(), point.lon(),
-                    point.source());
+                    point.source(), point.sourceType().name());
         }
     }
 }

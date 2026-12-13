@@ -8,7 +8,6 @@ import dev.perimeter.core.entity.ProblemCode;
 import dev.perimeter.core.entity.TrackPoint;
 import dev.perimeter.core.port.AssetStore;
 import dev.perimeter.core.port.ReportStore;
-import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -41,9 +40,9 @@ public class AssetQueryUseCase {
         return List.copyOf(assets.findPositions(assetIds).values());
     }
 
-    public Page<TrackPoint> track(String assetId, Instant from, Instant to, int limit) {
+    public Page<TrackPoint> track(String assetId, ReportStore.TrackFilter filter, int limit) {
         current(assetId);
-        return reports.findTrack(assetId, from, to, limit);
+        return reports.findTrack(assetId, filter, limit);
     }
 
     public Page<AssetPosition> inZone(String zoneId, int limit) {
