@@ -72,6 +72,8 @@ def main():
 
     totals = {"requests": 0, "failed": 0, "failures": {}}
     lock = threading.Lock()
+    for make in (write, write):
+        loop(url, make, time.time() + 0.001, totals, lock)
     deadline = time.time() + args.seconds
     threads = [threading.Thread(target=loop, args=(url, make, deadline, totals, lock))
                for make in (write, write, viewport, track)]
