@@ -17,9 +17,6 @@ spring:
       enabled: true
   lifecycle:
     timeout-per-shutdown-phase: 20s
-  mvc:
-    problemdetails:
-      enabled: true
   jackson:
     default-property-inclusion: always
 
