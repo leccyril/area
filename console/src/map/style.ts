@@ -1,11 +1,62 @@
-import type { MapOptions } from 'maplibre-gl';
+import type { ExpressionSpecification, Map as MapLibreMap, MapOptions } from 'maplibre-gl';
+import type { Theme } from '../state/theme';
 import { buildGraticule, EMPTY_COLLECTION } from './geojson';
 
 type InlineStyle = Exclude<NonNullable<MapOptions['style']>, string>;
 
-const RESTRICTED = '#ff6b5e';
-const ADVISORY = '#f2b84b';
-const TRACK = '#7fe0c3';
+interface MapPalette {
+  background: string;
+  graticuleMajor: string;
+  graticuleMinor: string;
+  restricted: string;
+  advisory: string;
+  track: string;
+  selection: string;
+}
+
+const PALETTES: Record<Theme, MapPalette> = {
+  dark: {
+    background: '#0a0e13',
+    graticuleMajor: '#2b394b',
+    graticuleMinor: '#172029',
+    restricted: '#ff6b5e',
+    advisory: '#f2b84b',
+    track: '#7fe0c3',
+    selection: '#ffffff',
+  },
+  light: {
+    background: '#e6ecf2',
+    graticuleMajor: '#b3c0cf',
+    graticuleMinor: '#d2dbe5',
+    restricted: '#c62f22',
+    advisory: '#8a5a00',
+    track: '#0f7a5f',
+    selection: '#16202b',
+  },
+};
+
+function graticuleColour(palette: MapPalette): ExpressionSpecification {
+  return ['case', ['get', 'major'], palette.graticuleMajor, palette.graticuleMinor];
+}
+
+function zoneFillColour(palette: MapPalette): ExpressionSpecification {
+  return ['match', ['get', 'zoneClass'], 'RESTRICTED', palette.restricted, palette.advisory];
+}
+
+export function applyMapTheme(map: MapLibreMap, theme: Theme) {
+  const palette = PALETTES[theme];
+  map.setPaintProperty('background', 'background-color', palette.background);
+  map.setPaintProperty('graticule', 'line-color', graticuleColour(palette));
+  map.setPaintProperty('zone-fill', 'fill-color', zoneFillColour(palette));
+  map.setPaintProperty('zone-outline-restricted', 'line-color', palette.restricted);
+  map.setPaintProperty('zone-outline-advisory', 'line-color', palette.advisory);
+  map.setPaintProperty('track-line', 'line-color', palette.track);
+  map.setPaintProperty('selected', 'circle-stroke-color', palette.selection);
+}
+
+const RESTRICTED = PALETTES.dark.restricted;
+const ADVISORY = PALETTES.dark.advisory;
+const TRACK = PALETTES.dark.track;
 
 export const mapStyle: InlineStyle = {
   version: 8,

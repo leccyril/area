@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { ApiError, login } from '../api/client';
 import { signIn, useSessionNotice } from '../state/session';
 import { PRODUCT_NAME } from '../brand';
+import { ThemeToggle } from '../panels/ThemeToggle';
 import { SignInArt } from './SignInArt';
 
 function explainFailure(error: unknown): string {
@@ -38,6 +39,40 @@ export function SignIn() {
 
   return (
     <main className="sign-in">
+      <div className="sign-in-panel">
+        <ThemeToggle />
+        <form onSubmit={submit}>
+          <h2>Sign in</h2>
+          <p className="muted">Operator console.</p>
+          {notice && <p role="status">{notice}</p>}
+          <label htmlFor="username">Username</label>
+          <input
+            id="username"
+            value={username}
+            onChange={(event) => setUsername(event.target.value)}
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            required
+            autoFocus
+          />
+          <label htmlFor="password">Password</label>
+          <input
+            id="password"
+            type="password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            autoComplete="current-password"
+            required
+          />
+          <p className="error" role="alert">
+            {error}
+          </p>
+          <button type="submit" className="primary" aria-disabled={busy}>
+            {busy ? 'Signing in…' : 'Sign in'}
+          </button>
+        </form>
+      </div>
       <div className="sign-in-brand">
         <SignInArt />
         <div className="sign-in-title">
@@ -45,37 +80,6 @@ export function SignIn() {
           <p>Restricted zone monitoring</p>
         </div>
       </div>
-      <form onSubmit={submit}>
-        <h2>Sign in</h2>
-        <p className="muted">Operator console.</p>
-        {notice && <p role="status">{notice}</p>}
-        <label htmlFor="username">Username</label>
-        <input
-          id="username"
-          value={username}
-          onChange={(event) => setUsername(event.target.value)}
-          autoComplete="username"
-          autoCapitalize="none"
-          spellCheck={false}
-          required
-          autoFocus
-        />
-        <label htmlFor="password">Password</label>
-        <input
-          id="password"
-          type="password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          autoComplete="current-password"
-          required
-        />
-        <p className="error" role="alert">
-          {error}
-        </p>
-        <button type="submit" className="primary" aria-disabled={busy}>
-          {busy ? 'Signing in…' : 'Sign in'}
-        </button>
-      </form>
     </main>
   );
 }

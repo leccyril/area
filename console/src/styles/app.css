@@ -18,9 +18,53 @@
   --shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.35);
   --shadow-floating: 0 2px 4px rgba(0, 0, 0, 0.5), 0 18px 48px rgba(0, 0, 0, 0.55);
   --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --bg-glow: #142235;
+  --field-bg: #0e141c;
+  --field-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+  --button-bg: linear-gradient(#222c3c, #18202c);
+  --overlay-bg: rgba(18, 24, 33, 0.96);
+  --readout-bg: rgba(10, 14, 19, 0.85);
+  --row-hover: rgba(108, 182, 255, 0.05);
+  --edge-shadow: rgba(0, 0, 0, 0.45);
+  --warn-fill: #f2b84b;
+  --asset: #9fd0ff;
+  --asset-alert: #ff9a3d;
+  --control-icon-filter: invert(1) brightness(1.6);
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --mono: ui-monospace, 'Cascadia Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace;
   color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --bg: #eef2f6;
+  --surface: #ffffff;
+  --surface-raised: #f6f8fb;
+  --border: #d3dbe5;
+  --control-border: #6b7888;
+  --text: #16202b;
+  --muted: #51606f;
+  --accent: #0b5cad;
+  --focus: #b45309;
+  --ok: #17794a;
+  --warn: #8a5a00;
+  --danger: #b3261e;
+  --restricted: #c62f22;
+  --advisory: #8a5a00;
+  --shadow-raised: 0 1px 2px rgba(16, 32, 48, 0.12), 0 8px 24px rgba(16, 32, 48, 0.12);
+  --shadow-floating: 0 2px 4px rgba(16, 32, 48, 0.1), 0 18px 48px rgba(16, 32, 48, 0.18);
+  --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --bg-glow: #ffffff;
+  --field-bg: #ffffff;
+  --field-shadow: inset 0 1px 2px rgba(16, 32, 48, 0.08);
+  --button-bg: linear-gradient(#ffffff, #eef2f6);
+  --overlay-bg: rgba(255, 255, 255, 0.96);
+  --readout-bg: rgba(255, 255, 255, 0.88);
+  --row-hover: rgba(11, 92, 173, 0.06);
+  --edge-shadow: rgba(16, 32, 48, 0.16);
+  --asset: #1d5fa8;
+  --asset-alert: #c2410c;
+  --control-icon-filter: none;
+  color-scheme: light;
 }
 
 * {
@@ -35,7 +79,7 @@ body,
 }
 
 body {
-  background: radial-gradient(1200px 700px at 70% -10%, #142235 0%, var(--bg) 60%) fixed;
+  background: radial-gradient(1200px 700px at 70% -10%, var(--bg-glow) 0%, var(--bg) 60%) fixed;
   color: var(--text);
   font: 13px/1.4 var(--font);
 }
@@ -77,13 +121,13 @@ textarea {
 input,
 select,
 textarea {
-  background: #0e141c;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+  background: var(--field-bg);
+  box-shadow: var(--field-shadow);
 }
 
 button {
   cursor: pointer;
-  background: linear-gradient(#222c3c, #18202c);
+  background: var(--button-bg);
   box-shadow: var(--highlight), 0 1px 2px rgba(0, 0, 0, 0.4);
   transition: border-color 120ms ease-out, transform 80ms ease-out;
 }
@@ -175,7 +219,7 @@ table {
 }
 
 tbody tr:hover > td {
-  background: rgba(108, 182, 255, 0.05);
+  background: var(--row-hover);
 }
 
 th,
@@ -208,17 +252,28 @@ caption {
 .sign-in {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: center;
-  justify-items: center;
   height: 100%;
+}
+
+.sign-in-panel {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 72px 24px 24px;
+  overflow: auto;
+}
+
+.sign-in-panel .theme-toggle {
+  position: absolute;
+  top: 20px;
+  right: 20px;
 }
 
 .sign-in-brand {
   position: relative;
-  align-self: stretch;
-  justify-self: stretch;
+  z-index: 1;
   overflow: hidden;
-  border-right: 1px solid var(--border);
+  box-shadow: -16px 0 48px var(--edge-shadow);
 }
 
 .sign-in-art {
@@ -227,10 +282,12 @@ caption {
   height: 100%;
 }
 
+/* The illustration is a night sky in both themes, so its caption keeps the light colours. */
 .sign-in-title {
   position: absolute;
   top: 40px;
   left: 40px;
+  color: #dbe3ec;
 }
 
 .sign-in-title h1 {
@@ -240,19 +297,42 @@ caption {
 
 .sign-in-title p {
   margin-top: 6px;
-  color: var(--muted);
+  color: #9aa7b8;
   letter-spacing: 0.04em;
 }
 
 .sign-in form {
   display: grid;
   gap: 8px;
-  width: min(360px, calc(100% - 32px));
-  padding: 28px;
+  width: min(420px, 100%);
+  padding: 40px;
   background: linear-gradient(var(--surface-raised), var(--surface));
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 14px;
   box-shadow: var(--highlight), var(--shadow-floating);
+}
+
+.sign-in form h2 {
+  font-size: 20px;
+}
+
+.sign-in label {
+  margin-top: 12px;
+  font-weight: 600;
+}
+
+.sign-in input {
+  height: 48px;
+  padding: 0 14px;
+  border-radius: var(--radius);
+  font-size: 15px;
+}
+
+.sign-in form button {
+  height: 50px;
+  margin-top: 16px;
+  border-radius: var(--radius);
+  font-size: 15px;
+  font-weight: 600;
 }
 
 @media (max-width: 760px) {
@@ -262,23 +342,34 @@ caption {
   }
 
   .sign-in-brand {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
+    order: -1;
+    box-shadow: 0 12px 36px var(--edge-shadow);
   }
 
   .sign-in-title {
     top: 20px;
     left: 20px;
   }
+
+  .sign-in form {
+    padding: 28px;
+  }
 }
 
-.sign-in input {
-  padding: 6px 8px;
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.sign-in button {
-  margin-top: 8px;
-  padding: 6px 8px;
+.theme-toggle svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* Console layout */
@@ -311,7 +402,7 @@ caption {
   padding: 8px 14px;
   background: linear-gradient(var(--surface-raised), var(--surface));
   border-bottom: 1px solid var(--border);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 2px 12px var(--edge-shadow);
 }
 
 .top-bar .who {
@@ -356,8 +447,8 @@ caption {
 
 .connection-reconnecting {
   color: #1a1300;
-  background: var(--warn);
-  border-color: var(--warn);
+  background: var(--warn-fill);
+  border-color: var(--warn-fill);
 }
 
 .connection-offline {
@@ -390,7 +481,7 @@ caption {
   z-index: 1;
   background: var(--surface);
   border-left: 1px solid var(--border);
-  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.35);
+  box-shadow: -8px 0 24px var(--edge-shadow);
 }
 
 .side-views {
@@ -509,7 +600,7 @@ caption {
   left: 8px;
   bottom: 8px;
   padding: 2px 6px;
-  background: rgba(10, 14, 19, 0.85);
+  background: var(--readout-bg);
   border-radius: var(--radius-small);
   font-family: var(--mono);
   pointer-events: none;
@@ -525,7 +616,7 @@ caption {
   bottom: 8px;
   padding: 6px 8px;
   list-style: none;
-  background: rgba(18, 24, 33, 0.92);
+  background: var(--overlay-bg);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--highlight), var(--shadow-raised);
@@ -554,11 +645,11 @@ caption {
   margin-left: 2px;
   margin-right: 8px;
   clip-path: polygon(50% 0, 100% 100%, 50% 75%, 0 100%);
-  background: #9fd0ff;
+  background: var(--asset);
 }
 
 .legend-alert {
-  background: #ff9a3d;
+  background: var(--asset-alert);
 }
 
 .zone-label {
@@ -566,7 +657,7 @@ caption {
   display: grid;
   justify-items: center;
   padding: 1px 5px;
-  background: rgba(10, 14, 19, 0.8);
+  background: var(--readout-bg);
   border: 1px solid var(--restricted);
   color: var(--text);
   font-size: 11px;
@@ -591,7 +682,7 @@ caption {
 }
 
 .map .maplibregl-ctrl-group {
-  background: linear-gradient(#222c3c, #18202c);
+  background: var(--button-bg);
   border: 1px solid var(--control-border);
   border-radius: var(--radius);
   box-shadow: var(--highlight), var(--shadow-raised);
@@ -607,7 +698,7 @@ caption {
 }
 
 .map .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
-  filter: invert(1) brightness(1.6);
+  filter: var(--control-icon-filter);
 }
 
 /* Overlays on the map */
@@ -618,7 +709,7 @@ caption {
   left: 8px;
   max-height: calc(100% - 16px);
   overflow: auto;
-  background: rgba(18, 24, 33, 0.96);
+  background: var(--overlay-bg);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--highlight), var(--shadow-floating);

@@ -14,6 +14,7 @@ import type { TrackPoint } from '../api/types';
 import { displayLon, formatCoordinate } from '../format';
 import { getAlerts } from '../state/alerts';
 import { allPositions, getPosition, positionsRevision } from '../state/positions';
+import { useTheme } from '../state/theme';
 import { useZones } from '../state/zones';
 import {
   activeAlertAssetIds,
@@ -23,8 +24,8 @@ import {
   zoneLabelPosition,
   zonesToGeoJson,
 } from './geojson';
-import { addAssetIcons } from './icons';
-import { mapStyle } from './style';
+import { setAssetIcons } from './icons';
+import { applyMapTheme, mapStyle } from './style';
 
 const REFRESH_INTERVAL_MS = 500;
 const CLICK_TOLERANCE_PX = 6;
@@ -103,9 +104,12 @@ export function MapView({ selectedAssetId, track, onSelect }: Props) {
   const onSelectRef = useRef(onSelect);
   const [ready, setReady] = useState(false);
   const zones = useZones();
+  const theme = useTheme();
+  const themeRef = useRef(theme);
 
   useEffect(() => {
     selectedRef.current = selectedAssetId;
+    themeRef.current = theme;
     onSelectRef.current = onSelect;
   });
 
@@ -130,7 +134,7 @@ export function MapView({ selectedAssetId, track, onSelect }: Props) {
 
     let timer = 0;
     map.on('load', () => {
-      addAssetIcons(map);
+      setAssetIcons(map, themeRef.current);
       refresh();
       timer = window.setInterval(refresh, REFRESH_INTERVAL_MS);
       setReady(true);
@@ -144,6 +148,13 @@ export function MapView({ selectedAssetId, track, onSelect }: Props) {
       map.remove();
     };
   }, []);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    applyMapTheme(map, theme);
+    setAssetIcons(map, theme);
+  }, [ready, theme]);
 
   useEffect(() => {
     const map = mapRef.current;

@@ -8,6 +8,7 @@ import { AssetDetail } from './panels/AssetDetail';
 import { AssetSearch } from './panels/AssetSearch';
 import { ConnectionBadge } from './panels/ConnectionBadge';
 import { Diagnostics } from './panels/Diagnostics';
+import { ThemeToggle } from './panels/ThemeToggle';
 import { ZoneTable } from './panels/ZoneTable';
 import { clearAlerts } from './state/alerts';
 import { startLive, useConnection } from './state/connection';
@@ -63,6 +64,7 @@ function Console({ session }: { session: Session }) {
         <p className="who">
           Signed in as <strong>{session.user.username}</strong> ({session.user.role})
         </p>
+        <ThemeToggle />
         <button type="button" onClick={signOut}>
           Sign out
         </button>
