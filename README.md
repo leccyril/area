@@ -7,7 +7,7 @@ balancer.
 - Installation of the offline bundle: [INSTALL.md](INSTALL.md)
 - Change record for v1.1.0: [docs/CR-1.md](docs/CR-1.md)
 - Runbook: [docs/RUNBOOK.md](docs/RUNBOOK.md)
-- Contract: [schema.yaml](schema.yaml)
+- Contract: [schema.yaml](schema.yaml) (the `openapi.yaml` of the supplied pack, renamed)
 
 ## Run
 
