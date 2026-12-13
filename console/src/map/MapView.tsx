@@ -13,7 +13,6 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import type { TrackPoint } from '../api/types';
 import { displayLon, formatCoordinate } from '../format';
 import { getAlerts } from '../state/alerts';
-import { isNarrowScreen } from '../state/sidePanel';
 import { allPositions, getPosition, positionsRevision } from '../state/positions';
 import { useTheme } from '../state/theme';
 import { useZones } from '../state/zones';
@@ -166,9 +165,9 @@ export function MapView({ selectedAssetId, track, onSelect }: Props) {
     const map = mapRef.current;
     if (!map || !ready) return;
     setSourceData(map, 'zones', zonesToGeoJson(zones));
-    // A phone screen is too small for the default view, so it opens on all the zones; done once, so a
-    // zone refresh never undoes the operator's own zoom.
-    const bounds = fittedRef.current || !isNarrowScreen() ? null : zonesBounds(zones);
+    // The map opens on all the zones, whatever the size of the screen; done once, so a zone refresh never
+    // undoes the operator's own zoom.
+    const bounds = fittedRef.current ? null : zonesBounds(zones);
     if (bounds) {
       fittedRef.current = true;
       map.fitBounds(bounds, { padding: FIT_PADDING_PX, animate: false });
