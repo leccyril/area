@@ -20,9 +20,9 @@ import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
-public class ProblemAdvice {
+public class ErrorControllerAdvice {
 
-    private static final Logger LOG = LoggerFactory.getLogger(ProblemAdvice.class);
+    private static final Logger LOG = LoggerFactory.getLogger(ErrorControllerAdvice.class);
 
     @ExceptionHandler(DomainException.class)
     ResponseEntity<ProblemDetail> onDomain(DomainException e, HttpServletRequest request) {
