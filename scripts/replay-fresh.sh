@@ -23,11 +23,13 @@ connections="$(ask "Connections" "4")"
 batch_size="$(ask "Lines per request (1 to 1000)" "250")"
 max_lines="$(ask "Lines to send (0 = whole file)" "0")"
 base_url="$(ask "Base URL" "http://localhost:8080")"
+feed_file="$(ask "Feed file" "${ROOT}/tools/feed.ndjson.gz")"
 
 [ "${speed}" = "max" ] || is_positive_integer "${speed}" || { echo "speed must be a number or max" >&2; exit 1; }
 is_positive_integer "${connections}" || { echo "connections must be a positive number" >&2; exit 1; }
 is_positive_integer "${batch_size}" || { echo "lines per request must be a positive number" >&2; exit 1; }
 [[ "${max_lines}" =~ ^[0-9]+$ ]] || { echo "lines to send must be a number" >&2; exit 1; }
+[ -f "${feed_file}" ] || { echo "feed file not found: ${feed_file}" >&2; exit 1; }
 
 if [ -z "${FEED_PASSWORD:-}" ]; then
     read -r -s -p "Feed password: " FEED_PASSWORD
@@ -50,6 +52,7 @@ fi
 
 python3 "${ROOT}/tools/replay.py" \
     --base-url "${base_url}" \
+    --file "${feed_file}" \
     --speed "${speed}" \
     --connections "${connections}" \
     --batch-size "${batch_size}" \
