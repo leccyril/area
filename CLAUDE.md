@@ -101,6 +101,8 @@ backend/src/main/java/com/area/
   migrate, backfill and init commands (they run without Spring) and the `/health` probe.
   Hibernate never creates or changes the schema (`ddl-auto: none`). Schema changes only as new Flyway migrations
   (`backend/src/main/resources/db/migration`); an applied migration is never edited.
+- A criteria query names an entity field through the generated JPA metamodel (`Alert_.status`), never
+  through a string. The metamodel classes are generated under `target/` at build time, like the contract.
 - An entity field carries `@Column` only when it says something the default does not: another column name
   (`line` is `line_no`) or an attribute (`nullable`, `insertable`, `updatable`). The default name is the
   field name in snake_case (`headingDeg` is `heading_deg`).

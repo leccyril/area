@@ -2,9 +2,11 @@ package com.area.adapter.outbound.persistence;
 
 import com.area.core.entity.Alert;
 import com.area.core.entity.AlertStatus;
+import com.area.core.entity.Alert_;
 import com.area.core.entity.Report;
 import com.area.core.entity.Stats;
 import com.area.core.port.AlertStore;
+import jakarta.persistence.metamodel.SingularAttribute;
 import java.util.Collection;
 import java.util.EnumMap;
 import java.util.List;
@@ -54,10 +56,10 @@ public class AlertAdapter implements AlertStore {
     @Override
     public List<Alert> findPage(AlertFilter filter, long afterAlertId, int limit) {
         Specification<Alert> page = after(afterAlertId)
-                .and(equalIfPresent(Alert.STATUS, filter.status()))
-                .and(equalIfPresent(Alert.ASSET_ID, filter.assetId()))
-                .and(equalIfPresent(Alert.ZONE_ID, filter.zoneId()));
-        return repository.findBy(page, query -> query.sortBy(Sort.by(Alert.ALERT_ID)).limit(limit).all());
+                .and(equalIfPresent(Alert_.status, filter.status()))
+                .and(equalIfPresent(Alert_.assetId, filter.assetId()))
+                .and(equalIfPresent(Alert_.zoneId, filter.zoneId()));
+        return repository.findBy(page, query -> query.sortBy(Sort.by(Alert_.ID)).limit(limit).all());
     }
 
     @Override
@@ -69,10 +71,10 @@ public class AlertAdapter implements AlertStore {
     }
 
     private static Specification<Alert> after(long alertId) {
-        return (alert, query, builder) -> builder.gt(alert.get(Alert.ALERT_ID), alertId);
+        return (alert, query, builder) -> builder.gt(alert.get(Alert_.id), alertId);
     }
 
-    private static Specification<Alert> equalIfPresent(String attribute, Object value) {
+    private static <T> Specification<Alert> equalIfPresent(SingularAttribute<Alert, T> attribute, T value) {
         return (alert, query, builder) -> value == null ? null : builder.equal(alert.get(attribute), value);
     }
 }

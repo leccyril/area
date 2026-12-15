@@ -14,11 +14,6 @@ import java.time.Instant;
 @Entity
 public class Alert {
 
-    public static final String ALERT_ID = "id";
-    public static final String ASSET_ID = "assetId";
-    public static final String ZONE_ID = "zoneId";
-    public static final String STATUS = "status";
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
