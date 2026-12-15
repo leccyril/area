@@ -5,8 +5,8 @@ import com.area.core.entity.BatchResult;
 import com.area.core.entity.DomainException;
 import com.area.core.entity.ErrorCode;
 import com.area.core.entity.ParsedLine;
-import com.area.core.usecase.IngestBatchUseCase;
-import com.area.core.usecase.NdjsonReader;
+import com.area.core.service.NdjsonReader;
+import com.area.core.usecase.IngestBatch;
 import com.area.infrastructure.configuration.IngestMetrics;
 import com.area.infrastructure.configuration.RequestIdFilter;
 import jakarta.servlet.http.HttpServletRequest;
@@ -26,10 +26,10 @@ public class IngestController {
     private static final int MAX_LINES = 1000;
 
     private final NdjsonReader reader;
-    private final IngestBatchUseCase ingest;
+    private final IngestBatch ingest;
     private final IngestMetrics metrics;
 
-    public IngestController(NdjsonReader reader, IngestBatchUseCase ingest, IngestMetrics metrics) {
+    public IngestController(NdjsonReader reader, IngestBatch ingest, IngestMetrics metrics) {
         this.reader = reader;
         this.ingest = ingest;
         this.metrics = metrics;

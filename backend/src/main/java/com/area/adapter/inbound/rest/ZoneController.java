@@ -5,8 +5,8 @@ import com.area.core.entity.AssetPosition;
 import com.area.core.entity.Page;
 import com.area.core.entity.Polygon;
 import com.area.core.entity.Zone;
-import com.area.core.usecase.AssetQueryUseCase;
-import com.area.core.usecase.ZoneCatalog;
+import com.area.core.service.ZoneCatalog;
+import com.area.core.usecase.AssetQuery;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,9 +21,9 @@ public class ZoneController {
     private static final int MAX_ASSETS = 5000;
 
     private final ZoneCatalog zones;
-    private final AssetQueryUseCase assets;
+    private final AssetQuery assets;
 
-    public ZoneController(ZoneCatalog zones, AssetQueryUseCase assets) {
+    public ZoneController(ZoneCatalog zones, AssetQuery assets) {
         this.zones = zones;
         this.assets = assets;
     }

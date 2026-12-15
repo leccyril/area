@@ -7,17 +7,15 @@ import com.area.core.entity.ErrorCode;
 import com.area.core.port.AlertStore;
 import com.area.core.port.AuditStore;
 import java.util.List;
-import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-@Service
 @Transactional(readOnly = true)
-public class AlertQueryUseCase {
+public class AlertQuery {
 
     private final AlertStore alerts;
     private final AuditStore audit;
 
-    public AlertQueryUseCase(AlertStore alerts, AuditStore audit) {
+    public AlertQuery(AlertStore alerts, AuditStore audit) {
         this.alerts = alerts;
         this.audit = audit;
     }

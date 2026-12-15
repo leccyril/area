@@ -2,7 +2,7 @@ package com.area.adapter.inbound.rest;
 
 import com.area.adapter.inbound.rest.contract.StatsDto;
 import com.area.core.entity.RejectedLine;
-import com.area.core.usecase.StatsUseCase;
+import com.area.core.usecase.StatsQuery;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -14,9 +14,9 @@ public class StatsController {
     private static final int DEFAULT_REJECTIONS = 100;
     private static final int MAX_REJECTIONS = 500;
 
-    private final StatsUseCase stats;
+    private final StatsQuery stats;
 
-    public StatsController(StatsUseCase stats) {
+    public StatsController(StatsQuery stats) {
         this.stats = stats;
     }
 

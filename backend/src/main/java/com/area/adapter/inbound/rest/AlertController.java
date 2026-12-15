@@ -8,8 +8,8 @@ import com.area.core.entity.AlertStatus;
 import com.area.core.entity.DomainException;
 import com.area.core.entity.ErrorCode;
 import com.area.core.port.AlertStore;
-import com.area.core.usecase.AlertCommandUseCase;
-import com.area.core.usecase.AlertQueryUseCase;
+import com.area.core.usecase.AlertCommand;
+import com.area.core.usecase.AlertQuery;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -30,10 +30,10 @@ public class AlertController {
     private static final int MAX_ALERTS = 500;
     private static final String CURSOR_PREFIX = "after:";
 
-    private final AlertQueryUseCase queries;
-    private final AlertCommandUseCase commands;
+    private final AlertQuery queries;
+    private final AlertCommand commands;
 
-    public AlertController(AlertQueryUseCase queries, AlertCommandUseCase commands) {
+    public AlertController(AlertQuery queries, AlertCommand commands) {
         this.queries = queries;
         this.commands = commands;
     }
@@ -43,7 +43,7 @@ public class AlertController {
             @RequestParam(required = false) String assetId, @RequestParam(required = false) String zoneId,
             @RequestParam(required = false) String limit, @RequestParam(required = false) String cursor) {
         AlertStore.AlertFilter filter = new AlertStore.AlertFilter(parseStatus(status), assetId, zoneId);
-        AlertQueryUseCase.AlertPage page =
+        AlertQuery.AlertPage page =
                 queries.list(filter, decodeCursor(cursor), Limits.resolve(limit, DEFAULT_ALERTS, MAX_ALERTS));
         String next = page.nextAfterAlertId() == null ? null : encodeCursor(page.nextAfterAlertId());
         return new AlertPageDto(page.items().stream().map(ContractMapper::alert).toList(), next);

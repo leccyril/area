@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.area.core.entity.ParsedLine;
 import com.area.core.entity.RejectionCode;
-import com.area.core.usecase.ReportLineParser;
+import com.area.core.service.ReportLineParser;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;

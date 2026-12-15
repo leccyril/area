@@ -1,8 +1,8 @@
 package com.area.adapter.inbound.stream;
 
 import com.area.adapter.inbound.rest.ContractMapper;
-import com.area.core.usecase.AlertQueryUseCase;
-import com.area.core.usecase.AssetQueryUseCase;
+import com.area.core.usecase.AlertQuery;
+import com.area.core.usecase.AssetQuery;
 import com.area.infrastructure.properties.AppProperties;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -27,8 +27,8 @@ public class StreamHub implements SmartLifecycle {
     private static final Logger LOG = LoggerFactory.getLogger(StreamHub.class);
     private static final String RESYNC_EVENT = "event: resync\ndata: {}\n\n";
 
-    private final AssetQueryUseCase assets;
-    private final AlertQueryUseCase alerts;
+    private final AssetQuery assets;
+    private final AlertQuery alerts;
     private final ObjectMapper mapper;
     private final AppProperties.Stream settings;
     private final Set<BlockingQueue<String>> clients = new CopyOnWriteArraySet<>();
@@ -39,7 +39,7 @@ public class StreamHub implements SmartLifecycle {
     private ScheduledExecutorService scheduler;
     private volatile boolean running;
 
-    public StreamHub(AssetQueryUseCase assets, AlertQueryUseCase alerts, ObjectMapper mapper, AppProperties properties) {
+    public StreamHub(AssetQuery assets, AlertQuery alerts, ObjectMapper mapper, AppProperties properties) {
         this.assets = assets;
         this.alerts = alerts;
         this.mapper = mapper;

@@ -37,18 +37,19 @@ Bundle: `scripts/build-bundle.sh` builds both tags for linux/amd64 into `bundle/
 The diagrams are editable: `docs/diagrams/*.excalidraw`.
 
 The backend follows a ports-and-adapters layout: `core/entity` (domain classes mapped with Hibernate, alert state machine),
-`core/usecase` (application services, transaction boundaries), `core/port`, `adapter/inbound` (REST, SSE),
+`core/usecase` (the use cases, transaction boundaries), `core/service` (parsing, zone catalogue), `core/port`,
+`adapter/inbound` (REST, SSE),
 `adapter/outbound` (adapters over Spring Data repositories, native queries for the rule statements, NOTIFY), `infrastructure` (security, configuration, migration commands).
 
 **A report, from request to browser.** `IngestController` reads the body and `NdjsonReader` judges each line
-on its own, without the database. `IngestBatchUseCase` then runs one transaction per batch: insert the new
+on its own, without the database. `IngestBatch` then runs one transaction per batch: insert the new
 reports (`ON CONFLICT DO NOTHING`), lock the assets of the batch in id order, advance each current position
 in delivery order, open alerts with their audit entry, store the rejected lines, add the counters, and
 `pg_notify` the changed ids. After the commit PostgreSQL delivers the notification to the listener of both
 instances; every 250 ms each instance reads the changed rows once and pushes them over SSE; the console keeps
 positions in a plain map outside React and repaints the map source on a timer.
 
-**A claim, from click to audit trail.** `POST /alerts/{id}/claim` reaches `AlertCommandUseCase`: `SELECT ...
+**A claim, from click to audit trail.** `POST /alerts/{id}/claim` reaches `AlertCommand`: `SELECT ...
 FOR UPDATE` on the alert, `Alert.claim()` decides (new state, no change, or a refusal with its code), then
 `UPDATE alert` and `INSERT alert_audit` in the same transaction, and a notification so every console sees
 the new owner.

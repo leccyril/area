@@ -69,7 +69,8 @@ Alert rule:
 ```
 backend/src/main/java/com/area/
   core/entity      domain classes, which are the Hibernate entities, and the alert state machine
-  core/usecase     application services; transaction boundaries live here
+  core/usecase     the use cases, and nothing else; transaction boundaries live here
+  core/service     helpers the use cases share: line parsing, the zone catalogue
   core/port        interfaces the use cases depend on
   adapter/inbound  REST controllers, SSE stream, database change listener
   adapter/outbound `...Adapter` classes that implement the ports, Spring Data `...Repository` interfaces
@@ -77,6 +78,12 @@ backend/src/main/java/com/area/
 ```
 
 - Controllers do no data access. Use cases own the transaction. No network call inside a transaction.
+- The core carries no Spring stereotype (`@Service`, `@Component`): `CoreConfiguration` registers its classes
+  as beans. `@Transactional` and `TransactionTemplate` stay in the use cases, because the transaction
+  boundary lives there.
+- A use case is named after what it does, without a `UseCase` suffix (`IngestBatch`, `AlertCommand`,
+  `AssetQuery`); the package already says what it is. A class that is not a use case does not go in
+  `core/usecase`.
 - The request and response classes of the contract are generated from `schema.yaml` by the OpenAPI generator
   into `com.area.adapter.inbound.rest.contract` (suffix `Dto`, under `target/`, never committed or edited).
   `ContractMapper` fills them from the domain. Controllers stay hand-written: they read parameters as text to
@@ -86,13 +93,17 @@ backend/src/main/java/com/area/
   An alert command returns a new instance and never changes the one it is called on; every entity that is only
   written by a native statement is `@Immutable`. A statement that carries a rule (`ON CONFLICT`, ordered `FOR UPDATE`, the guarded
   position upsert, batch inserts with `unnest`, `pg_notify`) is a native query through the same `EntityManager`.
-  An outbound class that implements a port is named `...Adapter` and delegates to a Spring Data `...Repository`;
+  An outbound class that implements a port is named `...Adapter` and delegates to a Spring Data
+  interface named `...Repository` (`AlertAdapter` uses `AlertRepository`);
   a table without an entity (`report`, `ingest_counter`) is reached through the `EntityManager` in its adapter.
   No class is named after the database product.
   Three places stay on plain JDBC: `ChangeListener` (`LISTEN` needs its own driver connection), the
   migrate, backfill and init commands (they run without Spring) and the `/health` probe.
   Hibernate never creates or changes the schema (`ddl-auto: none`). Schema changes only as new Flyway migrations
   (`backend/src/main/resources/db/migration`); an applied migration is never edited.
+- An entity field carries `@Column` only when it says something the default does not: another column name
+  (`line` is `line_no`) or an attribute (`nullable`, `insertable`, `updatable`). The default name is the
+  field name in snake_case (`headingDeg` is `heading_deg`).
 - The primary key column of every table is `id`; a column that points to another table keeps the
   `<table>_id` name (`alert.asset_id`, `asset_position.report_id`).
 - A rule that can be a database constraint is a database constraint. Never protect a rule with an in-memory

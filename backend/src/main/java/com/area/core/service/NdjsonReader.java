@@ -1,4 +1,4 @@
-package com.area.core.usecase;
+package com.area.core.service;
 
 import com.area.core.entity.ParsedLine;
 import java.nio.ByteBuffer;
@@ -7,9 +7,7 @@ import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-import org.springframework.stereotype.Component;
 
-@Component
 public class NdjsonReader {
 
     private static final byte LINE_FEED = '\n';

@@ -14,11 +14,9 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.function.Function;
-import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-@Service
-public class AlertCommandUseCase {
+public class AlertCommand {
 
     private static final int MAX_NOTE_LENGTH = 500;
 
@@ -27,7 +25,7 @@ public class AlertCommandUseCase {
     private final ChangePublisher publisher;
     private final Clock clock;
 
-    public AlertCommandUseCase(AlertStore alerts, AuditStore audit, ChangePublisher publisher, Clock clock) {
+    public AlertCommand(AlertStore alerts, AuditStore audit, ChangePublisher publisher, Clock clock) {
         this.alerts = alerts;
         this.audit = audit;
         this.publisher = publisher;

@@ -1,7 +1,6 @@
 package com.area.core.entity;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -25,15 +24,12 @@ public class Zone {
     @Id
     private String id;
 
-    @Column(name = "name")
     private String name;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "zone_class")
     private ZoneClass zoneClass;
 
     @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "geometry")
     private JsonNode geometry;
 
     @Transient

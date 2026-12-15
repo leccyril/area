@@ -15,26 +15,20 @@ public class RejectedLine {
     @Id
     private Long id;
 
-    @Column(name = "received_at")
     private Instant receivedAt;
 
-    @Column(name = "request_id")
     private String requestId;
 
     @Column(name = "line_no")
     private int line;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "code")
     private RejectionCode code;
 
-    @Column(name = "detail")
     private String detail;
 
-    @Column(name = "raw")
     private String raw;
 
-    @Column(name = "raw_length")
     private int rawLength;
 
     protected RejectedLine() {

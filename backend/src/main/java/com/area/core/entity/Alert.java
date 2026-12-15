@@ -23,38 +23,33 @@ public class Alert {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "asset_id", nullable = false, updatable = false)
+    @Column(nullable = false, updatable = false)
     private String assetId;
 
-    @Column(name = "zone_id", nullable = false, updatable = false)
+    @Column(nullable = false, updatable = false)
     private String zoneId;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false)
+    @Column(nullable = false)
     private AlertStatus status;
 
-    @Column(name = "opened_at", insertable = false, updatable = false)
+    @Column(insertable = false, updatable = false)
     private Instant openedAt;
 
-    @Column(name = "trigger_report_id", nullable = false, updatable = false)
+    @Column(nullable = false, updatable = false)
     private String triggerReportId;
 
-    @Column(name = "trigger_observed_at", nullable = false, updatable = false)
+    @Column(nullable = false, updatable = false)
     private Instant triggerObservedAt;
 
-    @Column(name = "claimed_by")
     private String claimedBy;
 
-    @Column(name = "claimed_at")
     private Instant claimedAt;
 
-    @Column(name = "resolved_by")
     private String resolvedBy;
 
-    @Column(name = "resolved_at")
     private Instant resolvedAt;
 
-    @Column(name = "resolution_note")
     private String resolutionNote;
 
     protected Alert() {

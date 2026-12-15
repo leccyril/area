@@ -1,6 +1,5 @@
 package com.area.core.entity;
 
-import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import java.time.Instant;
@@ -19,32 +18,23 @@ public class AssetPosition {
     @Id
     private String id;
 
-    @Column(name = "kind")
     private String kind;
 
-    @Column(name = "report_id")
     private String reportId;
 
-    @Column(name = "observed_at")
     private Instant observedAt;
 
-    @Column(name = "lat")
     private double lat;
 
-    @Column(name = "lon")
     private double lon;
 
-    @Column(name = "speed_kn")
     private Double speedKn;
 
-    @Column(name = "heading_deg")
     private Double headingDeg;
 
-    @Column(name = "source")
     private String source;
 
     @JdbcTypeCode(SqlTypes.ARRAY)
-    @Column(name = "inside_zones")
     private String[] insideZones;
 
     protected AssetPosition() {

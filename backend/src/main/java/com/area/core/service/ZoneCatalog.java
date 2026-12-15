@@ -1,4 +1,4 @@
-package com.area.core.usecase;
+package com.area.core.service;
 
 import com.area.core.entity.Zone;
 import com.area.core.port.ZoneStore;
@@ -6,9 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
-import org.springframework.stereotype.Component;
 
-@Component
 public class ZoneCatalog {
 
     private final List<Zone> zones;

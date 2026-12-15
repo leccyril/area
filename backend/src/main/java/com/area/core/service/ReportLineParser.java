@@ -1,12 +1,12 @@
-package com.area.core.usecase;
+package com.area.core.service;
 
+import com.area.core.entity.ParsedLine;
+import com.area.core.entity.RejectionCode;
+import com.area.core.entity.Report;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.area.core.entity.ParsedLine;
-import com.area.core.entity.RejectionCode;
-import com.area.core.entity.Report;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -16,9 +16,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
-import org.springframework.stereotype.Component;
 
-@Component
 public class ReportLineParser {
 
     private static final List<String> REQUIRED_FIELDS = List.of("reportId", "assetId", "observedAt", "lat", "lon");

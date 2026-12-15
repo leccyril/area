@@ -22,25 +22,24 @@ public class AuditEntry {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "alert_id", nullable = false)
+    @Column(nullable = false)
     private Long alertId;
 
-    @Column(name = "at", nullable = false)
+    @Column(nullable = false)
     private Instant at;
 
-    @Column(name = "actor", nullable = false)
+    @Column(nullable = false)
     private String actor;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "action", nullable = false)
+    @Column(nullable = false)
     private AuditAction action;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "from_status")
     private AlertStatus fromStatus;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "to_status", nullable = false)
+    @Column(nullable = false)
     private AlertStatus toStatus;
 
     protected AuditEntry() {

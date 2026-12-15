@@ -3,25 +3,24 @@ package com.area.core.usecase;
 import com.area.core.entity.AssetPosition;
 import com.area.core.entity.BoundingBox;
 import com.area.core.entity.DomainException;
-import com.area.core.entity.Page;
 import com.area.core.entity.ErrorCode;
+import com.area.core.entity.Page;
 import com.area.core.entity.TrackPoint;
 import com.area.core.port.AssetStore;
 import com.area.core.port.ReportStore;
+import com.area.core.service.ZoneCatalog;
 import java.util.Collection;
 import java.util.List;
-import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-@Service
 @Transactional(readOnly = true)
-public class AssetQueryUseCase {
+public class AssetQuery {
 
     private final AssetStore assets;
     private final ReportStore reports;
     private final ZoneCatalog zones;
 
-    public AssetQueryUseCase(AssetStore assets, ReportStore reports, ZoneCatalog zones) {
+    public AssetQuery(AssetStore assets, ReportStore reports, ZoneCatalog zones) {
         this.assets = assets;
         this.reports = reports;
         this.zones = zones;

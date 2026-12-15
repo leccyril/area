@@ -7,19 +7,17 @@ import com.area.core.port.AssetStore;
 import com.area.core.port.IngestCounterStore;
 import com.area.core.port.RejectionStore;
 import java.util.List;
-import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-@Service
 @Transactional(readOnly = true)
-public class StatsUseCase {
+public class StatsQuery {
 
     private final IngestCounterStore counters;
     private final AssetStore assets;
     private final AlertStore alerts;
     private final RejectionStore rejections;
 
-    public StatsUseCase(IngestCounterStore counters, AssetStore assets, AlertStore alerts, RejectionStore rejections) {
+    public StatsQuery(IngestCounterStore counters, AssetStore assets, AlertStore alerts, RejectionStore rejections) {
         this.counters = counters;
         this.assets = assets;
         this.alerts = alerts;

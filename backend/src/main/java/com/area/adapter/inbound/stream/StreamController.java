@@ -1,6 +1,6 @@
 package com.area.adapter.inbound.stream;
 
-import com.area.core.usecase.InstanceIdentity;
+import com.area.core.entity.InstanceIdentity;
 import com.area.infrastructure.properties.AppProperties;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;

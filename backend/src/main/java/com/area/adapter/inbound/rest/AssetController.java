@@ -11,7 +11,7 @@ import com.area.core.entity.Page;
 import com.area.core.entity.SourceType;
 import com.area.core.entity.TrackPoint;
 import com.area.core.port.ReportStore;
-import com.area.core.usecase.AssetQueryUseCase;
+import com.area.core.usecase.AssetQuery;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -28,9 +28,9 @@ public class AssetController {
     private static final double MAX_LAT = 90.0;
     private static final double MAX_LON = 180.0;
 
-    private final AssetQueryUseCase assets;
+    private final AssetQuery assets;
 
-    public AssetController(AssetQueryUseCase assets) {
+    public AssetController(AssetQuery assets) {
         this.assets = assets;
     }
 

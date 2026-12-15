@@ -1,4 +1,4 @@
-package com.area.core.usecase;
+package com.area.core.entity;
 
 public record InstanceIdentity(String id) {
 }

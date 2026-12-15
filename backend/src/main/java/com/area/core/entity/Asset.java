@@ -13,7 +13,7 @@ public class Asset {
     @Id
     private String id;
 
-    @Column(name = "first_seen_at", insertable = false, updatable = false)
+    @Column(insertable = false, updatable = false)
     private Instant firstSeenAt;
 
     protected Asset() {

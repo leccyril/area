@@ -5,6 +5,7 @@ import com.area.core.entity.AssetPosition;
 import com.area.core.entity.AuditAction;
 import com.area.core.entity.AuditEntry;
 import com.area.core.entity.BatchResult;
+import com.area.core.entity.InstanceIdentity;
 import com.area.core.entity.ParsedLine;
 import com.area.core.entity.Report;
 import com.area.core.port.AlertStore;
@@ -14,6 +15,7 @@ import com.area.core.port.ChangePublisher;
 import com.area.core.port.IngestCounterStore;
 import com.area.core.port.RejectionStore;
 import com.area.core.port.ReportStore;
+import com.area.core.service.ZoneCatalog;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -23,11 +25,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import org.springframework.dao.PessimisticLockingFailureException;
-import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
-@Service
-public class IngestBatchUseCase {
+public class IngestBatch {
 
     private static final int MAX_ATTEMPTS = 4;
 
@@ -43,7 +43,7 @@ public class IngestBatchUseCase {
     private final InstanceIdentity instance;
     private final Clock clock;
 
-    public IngestBatchUseCase(ReportStore reports, AssetStore assets, AlertStore alerts, AuditStore audit,
+    public IngestBatch(ReportStore reports, AssetStore assets, AlertStore alerts, AuditStore audit,
             RejectionStore rejections, IngestCounterStore counters, ChangePublisher publisher, ZoneCatalog zones,
             TransactionTemplate transaction, InstanceIdentity instance, Clock clock) {
         this.reports = reports;
