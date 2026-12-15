@@ -824,6 +824,35 @@ caption {
   display: none;
 }
 
+.map-tooltip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  padding: 4px 8px;
+  background: var(--overlay-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  box-shadow: var(--shadow-raised);
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.map-tooltip[hidden] {
+  display: none;
+}
+
+.map-tooltip-name {
+  font-family: var(--mono);
+  font-weight: 700;
+}
+
+.map-tooltip-alert {
+  color: var(--restricted);
+}
+
 .map-legend {
   position: absolute;
   right: 12px;

@@ -10,16 +10,18 @@ import {
 } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import type { TrackPoint } from '../api/types';
+import type { TrackPoint, Zone } from '../api/types';
 import { displayLon, formatCoordinate } from '../format';
 import { getAlerts } from '../state/alerts';
 import { allPositions, getPosition, positionsRevision } from '../state/positions';
 import { useTheme } from '../state/theme';
 import { useZones } from '../state/zones';
+import { activeAlertLines } from './assetTooltip';
 import {
   activeAlertAssetIds,
   assetsToGeoJson,
   pointToGeoJson,
+  positionsBounds,
   trackToGeoJson,
   zoneLabelPosition,
   zonesBounds,
@@ -33,6 +35,8 @@ const CLICK_TOLERANCE_PX = 6;
 // The zone labels stand above and beside their zone, so the fit leaves them room.
 const FIT_PADDING_PX = { top: 70, bottom: 24, left: 64, right: 64 };
 const INITIAL_CENTER: [number, number] = [173.5, 36.5];
+const REFIT_MAX_ZOOM = 8;
+const TOOLTIP_OFFSET_PX = 14;
 
 // The bundler renames the worker file, so MapLibre cannot find it next to its own module.
 setWorkerUrl(workerUrl);
@@ -87,6 +91,44 @@ function bindPointerHandlers(map: MapLibreMap, onSelect: (assetId: string) => vo
   });
 }
 
+function hasVisibleAsset(map: MapLibreMap): boolean {
+  const view = map.getBounds();
+  for (const position of allPositions()) {
+    if (view.contains([displayLon(position.lon), position.lat])) return true;
+  }
+  return false;
+}
+
+// An operator left on an empty part of the map would miss every movement, so the view returns to the assets.
+function refitWhenNoAssetVisible(map: MapLibreMap) {
+  if (map.isMoving() || hasVisibleAsset(map)) return;
+  const bounds = positionsBounds(allPositions());
+  if (bounds) map.fitBounds(bounds, { padding: FIT_PADDING_PX, maxZoom: REFIT_MAX_ZOOM });
+}
+
+function tooltipLine(text: string, className: string): HTMLElement {
+  const line = document.createElement('span');
+  line.className = className;
+  line.textContent = text;
+  return line;
+}
+
+function bindAssetTooltip(map: MapLibreMap, tooltip: HTMLElement, alertLines: (assetId: string) => string[]) {
+  map.on('mousemove', 'assets', (event) => {
+    const assetId: unknown = event.features?.[0]?.properties.id;
+    if (typeof assetId !== 'string') return;
+    const alerting = event.features?.[0]?.properties.alert === true;
+    const lines = alertLines(assetId).map((line) => tooltipLine(line, alerting ? 'map-tooltip-alert' : ''));
+    tooltip.replaceChildren(tooltipLine(assetId, 'map-tooltip-name'), ...lines);
+    tooltip.style.transform =
+      `translate(${event.point.x + TOOLTIP_OFFSET_PX}px, ${event.point.y + TOOLTIP_OFFSET_PX}px)`;
+    tooltip.hidden = false;
+  });
+  map.on('mouseleave', 'assets', () => {
+    tooltip.hidden = true;
+  });
+}
+
 function createZoneLabel(name: string, zoneClass: string): HTMLElement {
   const element = document.createElement('div');
   element.className = `zone-label zone-label-${zoneClass.toLowerCase()}`;
@@ -102,6 +144,7 @@ function createZoneLabel(name: string, zoneClass: string): HTMLElement {
 export function MapView({ selectedAssetId, track, onSelect }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const readoutRef = useRef<HTMLDivElement>(null);
+  const tooltipRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const selectedRef = useRef(selectedAssetId);
   const onSelectRef = useRef(onSelect);
@@ -109,11 +152,13 @@ export function MapView({ selectedAssetId, track, onSelect }: Props) {
   const zones = useZones();
   const theme = useTheme();
   const themeRef = useRef(theme);
+  const zonesRef = useRef<Zone[]>(zones);
   const fittedRef = useRef(false);
 
   useEffect(() => {
     selectedRef.current = selectedAssetId;
     themeRef.current = theme;
+    zonesRef.current = zones;
     onSelectRef.current = onSelect;
   });
 
@@ -126,6 +171,7 @@ export function MapView({ selectedAssetId, track, onSelect }: Props) {
     let drawnSelection: string | null = null;
 
     const refresh = () => {
+      refitWhenNoAssetVisible(map);
       const alerts = getAlerts();
       const selection = selectedRef.current;
       if (positionsRevision() === drawnRevision && alerts === drawnAlerts && selection === drawnSelection) return;
@@ -144,6 +190,9 @@ export function MapView({ selectedAssetId, track, onSelect }: Props) {
       setReady(true);
     });
     bindPointerHandlers(map, (assetId) => onSelectRef.current(assetId), readoutRef.current);
+    if (tooltipRef.current) {
+      bindAssetTooltip(map, tooltipRef.current, (assetId) => activeAlertLines(assetId, getAlerts(), zonesRef.current));
+    }
 
     return () => {
       window.clearInterval(timer);
@@ -201,6 +250,7 @@ export function MapView({ selectedAssetId, track, onSelect }: Props) {
     <section className="map" aria-label="Map of assets and zones">
       <div ref={containerRef} className="map-canvas" />
       <div ref={readoutRef} className="map-readout" aria-hidden="true" />
+      <div ref={tooltipRef} className="map-tooltip" aria-hidden="true" hidden />
       <ul className="map-legend" aria-label="Map legend">
         <li><span className="legend-swatch legend-restricted" />Restricted zone (solid outline)</li>
         <li><span className="legend-swatch legend-advisory" />Advisory zone (dashed outline)</li>

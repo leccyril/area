@@ -63,6 +63,19 @@ export function zonesBounds(zones: Zone[]): [Position, Position] | null {
   ];
 }
 
+export function positionsBounds(positions: Iterable<AssetPosition>): [Position, Position] | null {
+  let bounds: [Position, Position] | null = null;
+  for (const position of positions) {
+    const lon = displayLon(position.lon);
+    const [min, max]: [Position, Position] = bounds ?? [[lon, position.lat], [lon, position.lat]];
+    bounds = [
+      [Math.min(min[0], lon), Math.min(min[1], position.lat)],
+      [Math.max(max[0], lon), Math.max(max[1], position.lat)],
+    ];
+  }
+  return bounds;
+}
+
 export function activeAlertAssetIds(alerts: Alert[]): Set<string> {
   const ids = new Set<string>();
   for (const alert of alerts) {
