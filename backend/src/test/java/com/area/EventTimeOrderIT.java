@@ -19,26 +19,26 @@ class EventTimeOrderIT extends IntegrationTest {
 
     @Test
     void should_keep_newest_observed_report_as_current_when_reports_arrive_shuffled_and_in_parallel() {
-        List<String> lines = new ArrayList<>();
-        for (int asset = 0; asset < ASSETS; asset++) {
-            for (int second = 0; second < REPORTS_PER_ASSET; second++) {
+        var lines = new ArrayList<String>();
+        for (var asset = 0; asset < ASSETS; asset++) {
+            for (var second = 0; second < REPORTS_PER_ASSET; second++) {
                 lines.add(report("a%d-s%02d".formatted(asset, second), "AST-%05d".formatted(asset),
                         "2026-11-02T06:00:%02d.000Z".formatted(second), OUTSIDE_LAT, OUTSIDE_LON + second / 100.0));
             }
         }
         Collections.shuffle(lines, new Random(42));
-        int[] ports = bothInstancePorts();
-        List<Callable<HttpResponse<String>>> deliveries = new ArrayList<>();
-        int batchSize = lines.size() / BATCHES;
-        for (int i = 0; i < BATCHES; i++) {
-            String batch = String.join("\n", lines.subList(i * batchSize, (i + 1) * batchSize));
-            int instancePort = ports[i % ports.length];
+        var ports = bothInstancePorts();
+        var deliveries = new ArrayList<Callable<HttpResponse<String>>>();
+        var batchSize = lines.size() / BATCHES;
+        for (var i = 0; i < BATCHES; i++) {
+            var batch = String.join("\n", lines.subList(i * batchSize, (i + 1) * batchSize));
+            var instancePort = ports[i % ports.length];
             deliveries.add(() -> ingestOn(instancePort, batch));
         }
 
         inParallel(deliveries);
 
-        for (int asset = 0; asset < ASSETS; asset++) {
+        for (var asset = 0; asset < ASSETS; asset++) {
             var position = body(get(operator(1), "/api/v1/assets/AST-%05d".formatted(asset)));
             assertThat(position.get("reportId").asText()).isEqualTo("a%d-s59".formatted(asset));
             assertThat(position.get("observedAt").asText()).isEqualTo("2026-11-02T06:00:59.000Z");
@@ -61,10 +61,10 @@ class EventTimeOrderIT extends IntegrationTest {
 
     @Test
     void should_pick_same_current_report_when_two_reports_share_observed_at_whatever_the_arrival_order() {
-        String first = report("tie-a", "AST-00001", "2026-11-02T06:00:00.000Z", OUTSIDE_LAT, OUTSIDE_LON);
-        String second = report("tie-b", "AST-00001", "2026-11-02T06:00:00.000Z", OUTSIDE_LAT + 1, OUTSIDE_LON);
-        String firstOther = first.replace("AST-00001", "AST-00002").replace("tie-a", "tie-c");
-        String secondOther = second.replace("AST-00001", "AST-00002").replace("tie-b", "tie-d");
+        var first = report("tie-a", "AST-00001", "2026-11-02T06:00:00.000Z", OUTSIDE_LAT, OUTSIDE_LON);
+        var second = report("tie-b", "AST-00001", "2026-11-02T06:00:00.000Z", OUTSIDE_LAT + 1, OUTSIDE_LON);
+        var firstOther = first.replace("AST-00001", "AST-00002").replace("tie-a", "tie-c");
+        var secondOther = second.replace("AST-00001", "AST-00002").replace("tie-b", "tie-d");
 
         ingest(first);
         ingest(second);

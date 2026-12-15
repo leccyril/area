@@ -31,15 +31,15 @@ public final class BackfillCommand {
     }
 
     public static void run(Map<String, String> environment) throws SQLException, InterruptedException {
-        Settings settings = new Settings(environment);
-        int batchSize = Integer.parseInt(settings.optional("BACKFILL_BATCH_SIZE", String.valueOf(DEFAULT_BATCH_SIZE)));
-        long minPause = Long.parseLong(settings.optional("BACKFILL_MIN_PAUSE_MS", String.valueOf(DEFAULT_MIN_PAUSE_MILLIS)));
-        try (Connection connection = DriverManager.getConnection(settings.required("DB_URL"),
+        var settings = new Settings(environment);
+        var batchSize = Integer.parseInt(settings.optional("BACKFILL_BATCH_SIZE", String.valueOf(DEFAULT_BATCH_SIZE)));
+        var minPause = Long.parseLong(settings.optional("BACKFILL_MIN_PAUSE_MS", String.valueOf(DEFAULT_MIN_PAUSE_MILLIS)));
+        try (var connection = DriverManager.getConnection(settings.required("DB_URL"),
                 settings.required("DB_OWNER_USER"), settings.required("DB_OWNER_PASSWORD"))) {
-            try (Statement statement = connection.createStatement()) {
+            try (var statement = connection.createStatement()) {
                 statement.execute("SET lock_timeout = '3s'");
             }
-            long total = backfill(connection, batchSize, minPause);
+            var total = backfill(connection, batchSize, minPause);
             System.out.println("{\"message\":\"backfill finished\",\"rowsUpdated\":" + total
                     + ",\"rowsStillNull\":" + countMissing(connection) + "}");
         }
@@ -47,29 +47,29 @@ public final class BackfillCommand {
 
     private static long backfill(Connection connection, int batchSize, long minPause)
             throws SQLException, InterruptedException {
-        long total = 0;
-        long nextLog = LOG_EVERY_ROWS;
-        String lastId = "";
+        var total = 0L;
+        var nextLog = LOG_EVERY_ROWS;
+        var lastId = "";
         while (lastId != null) {
-            long started = System.nanoTime();
-            Batch batch = updateBatch(connection, lastId, batchSize);
+            var started = System.nanoTime();
+            var batch = updateBatch(connection, lastId, batchSize);
             total += batch.rows();
             lastId = batch.rows() == 0 ? null : batch.lastId();
             if (total >= nextLog) {
                 System.out.println("{\"message\":\"backfill progress\",\"rowsUpdated\":" + total + "}");
                 nextLog += LOG_EVERY_ROWS;
             }
-            long workMillis = (System.nanoTime() - started) / NANOS_PER_MILLI;
+            var workMillis = (System.nanoTime() - started) / NANOS_PER_MILLI;
             Thread.sleep(Math.max(minPause, workMillis));
         }
         return total;
     }
 
     private static Batch updateBatch(Connection connection, String afterId, int batchSize) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement(NEXT_BATCH)) {
+        try (var statement = connection.prepareStatement(NEXT_BATCH)) {
             statement.setString(1, afterId);
             statement.setInt(2, batchSize);
-            try (ResultSet rows = statement.executeQuery()) {
+            try (var rows = statement.executeQuery()) {
                 rows.next();
                 return new Batch(rows.getLong(1), rows.getString(2));
             }
@@ -77,8 +77,8 @@ public final class BackfillCommand {
     }
 
     private static long countMissing(Connection connection) throws SQLException {
-        try (Statement statement = connection.createStatement();
-                ResultSet rows = statement.executeQuery("SELECT count(*) FROM report WHERE source_type IS NULL")) {
+        try (var statement = connection.createStatement();
+                var rows = statement.executeQuery("SELECT count(*) FROM report WHERE source_type IS NULL")) {
             rows.next();
             return rows.getLong(1);
         }

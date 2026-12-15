@@ -74,10 +74,10 @@ public abstract class IntegrationTest {
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) throws IOException {
-        Path directory = Files.createTempDirectory("area-test");
-        Path users = directory.resolve("users.json");
+        var directory = Files.createTempDirectory("area-test");
+        var users = directory.resolve("users.json");
         Files.writeString(users, usersJson());
-        Path secret = directory.resolve("jwt.key");
+        var secret = directory.resolve("jwt.key");
         Files.writeString(secret, "integration-test-signing-key-0123456789abcdef");
         registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
         registry.add("spring.datasource.username", () -> APP_ROLE);
@@ -119,7 +119,7 @@ public abstract class IntegrationTest {
 
     protected String token(String username) {
         return tokens.computeIfAbsent(username, name -> {
-            HttpResponse<String> response = send(HttpRequest.newBuilder(uri("/api/v1/auth/login"))
+            var response = send(HttpRequest.newBuilder(uri("/api/v1/auth/login"))
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(
                             "{\"username\":\"" + name + "\",\"password\":\"" + PASSWORD + "\"}"))
@@ -150,18 +150,18 @@ public abstract class IntegrationTest {
     }
 
     protected <T> List<T> inParallel(List<Callable<T>> tasks) {
-        CountDownLatch start = new CountDownLatch(1);
-        try (ExecutorService executor = Executors.newFixedThreadPool(tasks.size())) {
-            List<Future<T>> futures = new ArrayList<>();
-            for (Callable<T> task : tasks) {
+        var start = new CountDownLatch(1);
+        try (var executor = Executors.newFixedThreadPool(tasks.size())) {
+            var futures = new ArrayList<Future<T>>();
+            for (var task : tasks) {
                 futures.add(executor.submit(() -> {
                     start.await();
                     return task.call();
                 }));
             }
             start.countDown();
-            List<T> results = new ArrayList<>();
-            for (Future<T> future : futures) {
+            var results = new ArrayList<T>();
+            for (var future : futures) {
                 results.add(future.get());
             }
             return results;
@@ -187,7 +187,7 @@ public abstract class IntegrationTest {
     }
 
     protected long count(String sql, Object... arguments) {
-        Long value = ownerJdbc().queryForObject(sql, Long.class, arguments);
+        var value = ownerJdbc().queryForObject(sql, Long.class, arguments);
         return value == null ? 0 : value;
     }
 
@@ -245,9 +245,9 @@ public abstract class IntegrationTest {
     }
 
     private static String usersJson() {
-        StringBuilder users = new StringBuilder("[")
+        var users = new StringBuilder("[")
                 .append(user(FEED, "INGEST")).append(',').append(user(SUPERVISOR, "SUPERVISOR"));
-        for (int i = 1; i <= 20; i++) {
+        for (var i = 1; i <= 20; i++) {
             users.append(',').append(user("op%02d".formatted(i), "OPERATOR"));
         }
         return users.append(']').toString();

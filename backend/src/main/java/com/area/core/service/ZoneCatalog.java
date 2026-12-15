@@ -24,8 +24,8 @@ public class ZoneCatalog {
     }
 
     public Set<String> zonesContaining(double lat, double lon) {
-        Set<String> inside = new TreeSet<>();
-        for (Zone zone : zones) {
+        var inside = new TreeSet<String>();
+        for (var zone : zones) {
             if (zone.contains(lat, lon)) {
                 inside.add(zone.zoneId());
             }

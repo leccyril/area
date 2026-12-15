@@ -37,7 +37,7 @@ public class TokenService {
     private final Clock clock;
 
     public TokenService(AppProperties properties, Clock clock) throws IOException {
-        SecretKey key = readKey(properties.jwtSecretFile());
+        var key = readKey(properties.jwtSecretFile());
         this.encoder = new NimbusJwtEncoder(new ImmutableSecret<>(key));
         this.decoder = NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
         this.ttl = properties.tokenTtl();
@@ -45,8 +45,8 @@ public class TokenService {
     }
 
     public String issue(User user) {
-        Instant now = clock.instant();
-        JwtClaimsSet claims = JwtClaimsSet.builder()
+        var now = clock.instant();
+        var claims = JwtClaimsSet.builder()
                 .subject(user.username())
                 .claim(ROLE_CLAIM, user.role().name())
                 .issuedAt(now)
@@ -71,7 +71,7 @@ public class TokenService {
         if (file == null || file.isBlank()) {
             throw new IllegalStateException("JWT_SECRET_FILE is not set");
         }
-        byte[] secret = Files.readString(Path.of(file)).strip().getBytes(StandardCharsets.UTF_8);
+        var secret = Files.readString(Path.of(file)).strip().getBytes(StandardCharsets.UTF_8);
         if (secret.length < MIN_SECRET_BYTES) {
             throw new IllegalStateException("The JWT secret must be at least " + MIN_SECRET_BYTES + " bytes");
         }

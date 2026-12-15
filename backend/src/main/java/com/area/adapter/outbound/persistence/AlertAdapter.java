@@ -28,9 +28,9 @@ public class AlertAdapter implements AlertStore {
 
     @Override
     public OptionalLong openIfNoneActive(Report trigger, String zoneId) {
-        List<Long> ids = repository.openIfNoneActive(
+        var ids = repository.openIfNoneActive(
                 trigger.assetId(), zoneId, trigger.reportId(), trigger.observedAt());
-        return ids.isEmpty() ? OptionalLong.empty() : OptionalLong.of(ids.get(0));
+        return ids.isEmpty() ? OptionalLong.empty() : OptionalLong.of(ids.getFirst());
     }
 
     @Override
@@ -55,7 +55,7 @@ public class AlertAdapter implements AlertStore {
 
     @Override
     public List<Alert> findPage(AlertFilter filter, long afterAlertId, int limit) {
-        Specification<Alert> page = after(afterAlertId)
+        var page = after(afterAlertId)
                 .and(equalIfPresent(Alert_.status, filter.status()))
                 .and(equalIfPresent(Alert_.assetId, filter.assetId()))
                 .and(equalIfPresent(Alert_.zoneId, filter.zoneId()));
@@ -64,7 +64,7 @@ public class AlertAdapter implements AlertStore {
 
     @Override
     public Stats.AlertCounts countByStatus() {
-        Map<AlertStatus, Long> counts = new EnumMap<>(AlertStatus.class);
+        var counts = new EnumMap<AlertStatus, Long>(AlertStatus.class);
         repository.countByStatus().forEach(row -> counts.put((AlertStatus) row[0], (Long) row[1]));
         return new Stats.AlertCounts(counts.getOrDefault(AlertStatus.OPEN, 0L),
                 counts.getOrDefault(AlertStatus.CLAIMED, 0L), counts.getOrDefault(AlertStatus.RESOLVED, 0L));

@@ -82,8 +82,8 @@ public class ReportAdapter implements ReportStore {
 
     @Override
     public Page<TrackPoint> findTrack(String assetId, TrackFilter filter, int limit) {
-        boolean bySourceType = filter.sourceType() != null;
-        String sql = TRACK_SELECT + (bySourceType ? TRACK_SOURCE_TYPE : "") + TRACK_ORDER;
+        var bySourceType = filter.sourceType() != null;
+        var sql = TRACK_SELECT + (bySourceType ? TRACK_SOURCE_TYPE : "") + TRACK_ORDER;
         NativeQuery<Tuple> query = entityManager.createNativeQuery(sql, Tuple.class).unwrap(NativeQuery.class);
         query.addScalar(REPORT_ID, StandardBasicTypes.STRING)
                 .addScalar(OBSERVED_AT, StandardBasicTypes.INSTANT)
@@ -97,7 +97,7 @@ public class ReportAdapter implements ReportStore {
         if (bySourceType) {
             query.setParameter(SOURCE_TYPE_PARAMETER, filter.sourceType().name());
         }
-        List<TrackPoint> rows = query.setMaxResults(limit + 1).getResultList().stream()
+        var rows = query.setMaxResults(limit + 1).getResultList().stream()
                 .map(ReportAdapter::toTrackPoint).toList();
         return Page.ofOverfetched(rows, limit);
     }

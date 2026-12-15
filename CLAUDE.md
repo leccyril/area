@@ -116,6 +116,9 @@ backend/src/main/java/com/area/
 
 - English everywhere. No comments on methods; a comment only where the reason is not visible in the code.
 - camelCase; constants in SCREAMING_SNAKE_CASE; no magic numbers or strings.
+- Local variables are declared with `var`, loops and try-with-resources included. The explicit type stays
+  only where `var` would change it or cannot be used: a raw-typed query result (`List<String> stored`,
+  `NativeQuery<Tuple> query`), a variable that starts as `null`, two variables in one `for`.
 - Methods short (about 20 lines), at most 4 parameters, at most 2 levels of nesting, early returns.
 - Errors are `application/problem+json` with a code from the contract. No stack trace, SQL or internal name in
   a response.

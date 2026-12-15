@@ -22,7 +22,7 @@ public class SecurityConfiguration {
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, ProblemWriter problems) throws Exception {
-        String[] consoleRoles = {Role.OPERATOR.name(), Role.SUPERVISOR.name()};
+        var consoleRoles = new String[] {Role.OPERATOR.name(), Role.SUPERVISOR.name()};
         http.csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
@@ -51,7 +51,7 @@ public class SecurityConfiguration {
     }
 
     private static JwtAuthenticationConverter roleConverter() {
-        JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
+        var converter = new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter(jwt ->
                 List.of(new SimpleGrantedAuthority(ROLE_PREFIX + jwt.getClaimAsString(TokenService.ROLE_CLAIM))));
         return converter;

@@ -51,7 +51,7 @@ public class ChangeListener implements SmartLifecycle {
 
     private void listenForever() {
         while (running) {
-            try (Connection connection = DriverManager.getConnection(
+            try (var connection = DriverManager.getConnection(
                     database.getUrl(), database.getUsername(), database.getPassword())) {
                 listen(connection);
             } catch (SQLException e) {
@@ -64,15 +64,15 @@ public class ChangeListener implements SmartLifecycle {
     }
 
     private void listen(Connection connection) throws SQLException {
-        try (Statement statement = connection.createStatement()) {
+        try (var statement = connection.createStatement()) {
             statement.execute("LISTEN " + ChangePublisherAdapter.POSITIONS_CHANNEL);
             statement.execute("LISTEN " + ChangePublisherAdapter.ALERTS_CHANNEL);
         }
         hub.requestResync();
         LOG.info("Change listener connected");
-        PGConnection pg = connection.unwrap(PGConnection.class);
+        var pg = connection.unwrap(PGConnection.class);
         while (running) {
-            PGNotification[] notifications = pg.getNotifications(POLL_TIMEOUT_MILLIS);
+            var notifications = pg.getNotifications(POLL_TIMEOUT_MILLIS);
             if (notifications != null) {
                 Arrays.stream(notifications).forEach(this::dispatch);
             }
@@ -80,7 +80,7 @@ public class ChangeListener implements SmartLifecycle {
     }
 
     private void dispatch(PGNotification notification) {
-        List<String> ids = List.of(notification.getParameter().split(ChangePublisherAdapter.SEPARATOR));
+        var ids = List.of(notification.getParameter().split(ChangePublisherAdapter.SEPARATOR));
         if (ChangePublisherAdapter.POSITIONS_CHANNEL.equals(notification.getName())) {
             hub.positionsChanged(ids);
         } else {

@@ -13,7 +13,7 @@ class BadInputIsolationIT extends IntegrationTest {
 
     @Test
     void should_accept_good_lines_and_name_each_bad_line_when_batch_mixes_both() {
-        String batch = String.join("\n",
+        var batch = String.join("\n",
                 report("good-1", "AST-00001", "2026-11-02T06:00:00.000Z", OUTSIDE_LAT, OUTSIDE_LON),
                 "{\"reportId\":\"cut\",\"assetId\":\"AST-0",
                 "",
@@ -29,12 +29,12 @@ class BadInputIsolationIT extends IntegrationTest {
                 "{\"reportId\":\"nul\\u0000\",\"assetId\":\"AST-00002\",\"observedAt\":\"2026-11-02T06:00:00.000Z\",\"lat\":1,\"lon\":1}",
                 report("good-2", "AST-00003", "2026-11-02T06:00:00.000Z", OUTSIDE_LAT, OUTSIDE_LON));
 
-        JsonNode result = body(ingest(batch));
+        var result = body(ingest(batch));
 
         assertThat(result.get("received").asInt()).isEqualTo(13);
         assertThat(result.get("accepted").asInt()).isEqualTo(2);
         assertThat(result.get("rejected").asInt()).isEqualTo(11);
-        List<String> rejections = new ArrayList<>();
+        var rejections = new ArrayList<String>();
         result.get("rejections").forEach(r -> rejections.add(r.get("line").asInt() + ":" + r.get("code").asText()));
         assertThat(rejections).containsExactly(
                 "2:MALFORMED_JSON", "3:MALFORMED_JSON", "4:MISSING_FIELD", "5:INVALID_COORDINATE",
@@ -48,7 +48,7 @@ class BadInputIsolationIT extends IntegrationTest {
         ingest("{\"reportId\":\"" + "y".repeat(100_000) + "\",\"assetId\":\"AST-00001\",\"observedAt\":"
                 + "\"2026-11-02T06:00:00.000Z\",\"lat\":1,\"lon\":1}");
 
-        JsonNode rejection = body(get(SUPERVISOR, "/api/v1/rejections")).get("items").get(0);
+        var rejection = body(get(SUPERVISOR, "/api/v1/rejections")).get("items").get(0);
 
         assertThat(rejection.get("code").asText()).isEqualTo("INVALID_FIELD");
         assertThat(rejection.get("line").asInt()).isEqualTo(1);
@@ -59,9 +59,9 @@ class BadInputIsolationIT extends IntegrationTest {
 
     @Test
     void should_reject_line_alone_when_it_is_not_valid_utf8() {
-        byte[] good = (report("good", "AST-00001", "2026-11-02T06:00:00.000Z", OUTSIDE_LAT, OUTSIDE_LON) + "\n").getBytes();
-        byte[] bad = {'{', '"', (byte) 0xC3, (byte) 0x28, '"', '}', '\n'};
-        byte[] payload = new byte[good.length + bad.length];
+        var good = (report("good", "AST-00001", "2026-11-02T06:00:00.000Z", OUTSIDE_LAT, OUTSIDE_LON) + "\n").getBytes();
+        var bad = new byte[] {'{', '"', (byte) 0xC3, (byte) 0x28, '"', '}', '\n'};
+        var payload = new byte[good.length + bad.length];
         System.arraycopy(bad, 0, payload, 0, bad.length);
         System.arraycopy(good, 0, payload, bad.length, good.length);
 
@@ -79,7 +79,7 @@ class BadInputIsolationIT extends IntegrationTest {
         ingest("{\"reportId\":\"r\",\"assetId\":\"AST-00001\",\"observedAt\":\"2026-11-02T06:00:00.000Z\",\"lat\":1,"
                 + "\"lon\":1,\"speedKn\":\"fast\",\"headingDeg\":271.4,\"source\":7,\"altM\":1200,\"meta\":{\"fw\":\"1\"}}");
 
-        JsonNode position = body(get(operator(1), "/api/v1/assets/AST-00001"));
+        var position = body(get(operator(1), "/api/v1/assets/AST-00001"));
 
         assertThat(position.get("speedKn").isNull()).isTrue();
         assertThat(position.get("source").isNull()).isTrue();

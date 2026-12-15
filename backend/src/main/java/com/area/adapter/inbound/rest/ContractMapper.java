@@ -63,7 +63,7 @@ public final class ContractMapper {
     }
 
     public static StatsDto stats(Stats stats) {
-        Stats.AlertCounts alerts = stats.alerts();
+        var alerts = stats.alerts();
         return new StatsDto(stats.received(), stats.accepted(), stats.duplicates(), stats.rejected(), stats.assets(),
                 new AlertCountsDto(alerts.open(), alerts.claimed(), alerts.resolved()));
     }

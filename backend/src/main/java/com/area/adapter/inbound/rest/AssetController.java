@@ -37,7 +37,7 @@ public class AssetController {
     @GetMapping("/api/v1/assets")
     public AssetPageDto inBox(@RequestParam(required = false) String bbox,
             @RequestParam(required = false) String limit) {
-        Page<AssetPosition> page = assets.inBox(parseBox(bbox), Limits.resolve(limit, DEFAULT_ASSETS, MAX_ASSETS));
+        var page = assets.inBox(parseBox(bbox), Limits.resolve(limit, DEFAULT_ASSETS, MAX_ASSETS));
         return new AssetPageDto(page.items().stream().map(ContractMapper::assetPosition).toList(), page.truncated());
     }
 
@@ -50,9 +50,9 @@ public class AssetController {
     public TrackPageDto track(@PathVariable String assetId,
             @RequestParam(required = false) String from, @RequestParam(required = false) String to,
             @RequestParam(required = false) String sourceType, @RequestParam(required = false) String limit) {
-        ReportStore.TrackFilter filter = new ReportStore.TrackFilter(
+        var filter = new ReportStore.TrackFilter(
                 ApiTime.parseOptional("from", from), ApiTime.parseOptional("to", to), parseSourceType(sourceType));
-        Page<TrackPoint> page = assets.track(assetId, filter, Limits.resolve(limit, DEFAULT_TRACK, MAX_TRACK));
+        var page = assets.track(assetId, filter, Limits.resolve(limit, DEFAULT_TRACK, MAX_TRACK));
         return new TrackPageDto(page.items().stream().map(ContractMapper::trackPoint).toList(), page.truncated());
     }
 
@@ -72,12 +72,12 @@ public class AssetController {
         if (bbox == null) {
             throw invalidBox();
         }
-        String[] parts = bbox.split(",", -1);
+        var parts = bbox.split(",", -1);
         if (parts.length != BBOX_PARTS) {
             throw invalidBox();
         }
         try {
-            BoundingBox box = new BoundingBox(Double.parseDouble(parts[0].strip()), Double.parseDouble(parts[1].strip()),
+            var box = new BoundingBox(Double.parseDouble(parts[0].strip()), Double.parseDouble(parts[1].strip()),
                     Double.parseDouble(parts[2].strip()), Double.parseDouble(parts[3].strip()));
             if (isValid(box)) {
                 return box;

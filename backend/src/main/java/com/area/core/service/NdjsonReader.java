@@ -20,9 +20,9 @@ public class NdjsonReader {
     }
 
     public List<ParsedLine> read(byte[] body) {
-        List<ParsedLine> lines = new ArrayList<>();
-        int start = 0;
-        for (int i = 0; i <= body.length; i++) {
+        var lines = new ArrayList<ParsedLine>();
+        var start = 0;
+        for (var i = 0; i <= body.length; i++) {
             if (i == body.length || body[i] == LINE_FEED) {
                 addLine(lines, body, start, i - start);
                 start = i + 1;
@@ -32,12 +32,12 @@ public class NdjsonReader {
     }
 
     private void addLine(List<ParsedLine> lines, byte[] body, int offset, int length) {
-        String lossy = new String(body, offset, length, StandardCharsets.UTF_8);
-        String text = (lines.isEmpty() && lossy.startsWith(BYTE_ORDER_MARK) ? lossy.substring(1) : lossy).strip();
+        var lossy = new String(body, offset, length, StandardCharsets.UTF_8);
+        var text = (lines.isEmpty() && lossy.startsWith(BYTE_ORDER_MARK) ? lossy.substring(1) : lossy).strip();
         if (text.isEmpty()) {
             return;
         }
-        int line = lines.size() + 1;
+        var line = lines.size() + 1;
         lines.add(isValidUtf8(body, offset, length) ? parser.parse(line, text) : parser.undecodable(line, text));
     }
 

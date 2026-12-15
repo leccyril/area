@@ -83,7 +83,7 @@ public class Alert {
             throw new DomainException(ErrorCode.INVALID_STATE, "Only a claimed alert can be released");
         }
         requireOwnerOrSupervisor(caller);
-        Alert released = new Alert(this);
+        var released = new Alert(this);
         released.status = AlertStatus.OPEN;
         released.claimedBy = null;
         released.claimedAt = null;
@@ -155,7 +155,7 @@ public class Alert {
     }
 
     private Alert claimedCopy(String owner, Instant at) {
-        Alert claimed = new Alert(this);
+        var claimed = new Alert(this);
         claimed.status = AlertStatus.CLAIMED;
         claimed.claimedBy = owner;
         claimed.claimedAt = at;
@@ -163,7 +163,7 @@ public class Alert {
     }
 
     private Alert resolvedCopy(String resolver, Instant at, String note) {
-        Alert resolved = new Alert(this);
+        var resolved = new Alert(this);
         resolved.status = AlertStatus.RESOLVED;
         resolved.resolvedBy = resolver;
         resolved.resolvedAt = at;

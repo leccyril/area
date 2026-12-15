@@ -17,7 +17,7 @@ final class Settings {
     }
 
     String required(String name) {
-        String value = optional(name, null);
+        var value = optional(name, null);
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(name + " or " + name + FILE_SUFFIX + " is required");
         }
@@ -25,7 +25,7 @@ final class Settings {
     }
 
     String optional(String name, String fallback) {
-        String file = environment.get(name + FILE_SUFFIX);
+        var file = environment.get(name + FILE_SUFFIX);
         if (file != null && !file.isBlank()) {
             return read(Path.of(file));
         }

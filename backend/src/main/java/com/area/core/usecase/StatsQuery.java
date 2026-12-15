@@ -25,7 +25,7 @@ public class StatsQuery {
     }
 
     public Stats stats() {
-        IngestCounterStore.Totals totals = counters.totals();
+        var totals = counters.totals();
         return new Stats(totals.received(), totals.accepted(), totals.duplicates(), totals.rejected(),
                 assets.count(), alerts.countByStatus());
     }

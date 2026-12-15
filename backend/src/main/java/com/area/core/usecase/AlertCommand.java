@@ -34,7 +34,7 @@ public class AlertCommand {
 
     @Transactional
     public Alert claim(long alertId, User caller) {
-        Instant now = now();
+        var now = now();
         return transition(alertId, caller, AuditAction.CLAIMED, now, alert -> alert.claim(caller, now));
     }
 
@@ -46,19 +46,19 @@ public class AlertCommand {
     @Transactional
     public Alert resolve(long alertId, User caller, String note) {
         requireValidNote(note);
-        Instant now = now();
+        var now = now();
         return transition(alertId, caller, AuditAction.RESOLVED, now, alert -> alert.resolve(caller, note, now));
     }
 
     private Alert transition(long alertId, User caller, AuditAction action, Instant at, Function<Alert, Alert> command) {
-        Alert before = alerts.lockById(alertId)
+        var before = alerts.lockById(alertId)
                 .orElseThrow(() -> new DomainException(ErrorCode.NOT_FOUND, "No alert " + alertId));
-        Alert after = command.apply(before);
+        var after = command.apply(before);
         if (after == before) {
             return before;
         }
         // Built before the update: the store writes the new state into the locked instance, which is `before`.
-        AuditEntry entry = new AuditEntry(at, caller.username(), action, before.status(), after.status());
+        var entry = new AuditEntry(at, caller.username(), action, before.status(), after.status());
         alerts.update(after);
         audit.append(alertId, entry);
         publisher.alertsChanged(List.of(alertId));
@@ -70,7 +70,7 @@ public class AlertCommand {
     }
 
     private static void requireValidNote(String note) {
-        boolean valid = note != null && !note.isBlank() && note.codePointCount(0, note.length()) <= MAX_NOTE_LENGTH;
+        var valid = note != null && !note.isBlank() && note.codePointCount(0, note.length()) <= MAX_NOTE_LENGTH;
         if (!valid) {
             throw new DomainException(ErrorCode.VALIDATION_FAILED, "note must have 1 to 500 characters");
         }

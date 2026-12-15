@@ -28,11 +28,11 @@ public class StatsController {
     @GetMapping("/api/v1/rejections")
     public RejectionPage rejections(@RequestParam(required = false) String limit,
             @RequestParam(required = false) Long before) {
-        int size = Limits.resolve(limit, DEFAULT_REJECTIONS, MAX_REJECTIONS);
-        List<RejectedLineDto> items = stats.rejections(before == null ? Long.MAX_VALUE : before, size).stream()
+        var size = Limits.resolve(limit, DEFAULT_REJECTIONS, MAX_REJECTIONS);
+        var items = stats.rejections(before == null ? Long.MAX_VALUE : before, size).stream()
                 .map(RejectedLineDto::of)
                 .toList();
-        Long next = items.size() == size ? Long.valueOf(items.get(items.size() - 1).id()) : null;
+        var next = items.size() == size ? Long.valueOf(items.get(items.size() - 1).id()) : null;
         return new RejectionPage(items, next);
     }
 

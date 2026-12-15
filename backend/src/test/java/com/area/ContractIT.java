@@ -58,8 +58,8 @@ class ContractIT extends IntegrationTest {
                 report("west", "AST-00001", "2026-11-02T06:00:00.000Z", 34.5, -179.5),
                 report("far", "AST-00003", "2026-11-02T06:00:00.000Z", 34.5, 170.0)));
 
-        JsonNode crossing = body(get(operator(1), "/api/v1/assets?bbox=179,34,-179,35"));
-        JsonNode limited = body(get(operator(1), "/api/v1/assets?bbox=-180,-90,180,90&limit=2"));
+        var crossing = body(get(operator(1), "/api/v1/assets?bbox=179,34,-179,35"));
+        var limited = body(get(operator(1), "/api/v1/assets?bbox=-180,-90,180,90&limit=2"));
 
         assertThat(crossing.get("items")).extracting(item -> item.get("assetId").asText())
                 .containsExactly("AST-00001", "AST-00002");
@@ -70,19 +70,19 @@ class ContractIT extends IntegrationTest {
 
     @Test
     void should_return_every_alert_exactly_once_when_following_the_cursor() {
-        StringBuilder batch = new StringBuilder();
-        for (int i = 0; i < 25; i++) {
+        var batch = new StringBuilder();
+        for (var i = 0; i < 25; i++) {
             batch.append(report("r-" + i, "AST-%05d".formatted(i), "2026-11-02T06:00:00.000Z",
                     INSIDE_ALPHA_LAT, INSIDE_ALPHA_LON)).append('\n');
         }
         ingest(batch.toString());
 
-        Set<String> seen = new HashSet<>();
-        String path = "/api/v1/alerts?status=OPEN&zoneId=Z-01&limit=10";
+        var seen = new HashSet<String>();
+        var path = "/api/v1/alerts?status=OPEN&zoneId=Z-01&limit=10";
         String cursor = null;
-        int pages = 0;
+        var pages = 0;
         do {
-            JsonNode page = body(get(operator(1), cursor == null ? path : path + "&cursor=" + cursor));
+            var page = body(get(operator(1), cursor == null ? path : path + "&cursor=" + cursor));
             page.get("items").forEach(alert -> assertThat(seen.add(alert.get("alertId").asText())).isTrue());
             cursor = page.get("nextCursor").isNull() ? null : page.get("nextCursor").asText();
             pages++;
@@ -99,9 +99,9 @@ class ContractIT extends IntegrationTest {
                 report("t1", "AST-00001", "2026-11-02T06:01:00.000Z", OUTSIDE_LAT, OUTSIDE_LON),
                 report("t2", "AST-00001", "2026-11-02T06:02:00.000Z", OUTSIDE_LAT, OUTSIDE_LON)));
 
-        JsonNode window = body(get(operator(1),
+        var window = body(get(operator(1),
                 "/api/v1/assets/AST-00001/track?from=2026-11-02T06:01:30.000Z&to=2026-11-02T06:03:00.000Z"));
-        JsonNode bounded = body(get(operator(1), "/api/v1/assets/AST-00001/track?limit=2"));
+        var bounded = body(get(operator(1), "/api/v1/assets/AST-00001/track?limit=2"));
 
         assertThat(window.get("items")).extracting(item -> item.get("reportId").asText()).containsExactly("t2", "t3");
         assertThat(bounded.get("items")).extracting(item -> item.get("reportId").asText()).containsExactly("t1", "t2");
@@ -119,7 +119,7 @@ class ContractIT extends IntegrationTest {
     private void assertProblem(HttpResponse<String> response, int status, String code) {
         assertThat(response.statusCode()).isEqualTo(status);
         assertThat(response.headers().firstValue("Content-Type")).hasValue("application/problem+json");
-        JsonNode problem = body(response);
+        var problem = body(response);
         assertThat(problem.get("code").asText()).isEqualTo(code);
         assertThat(problem.get("status").asInt()).isEqualTo(status);
         assertThat(problem.has("type")).isTrue();
@@ -128,12 +128,12 @@ class ContractIT extends IntegrationTest {
 
     @Test
     void should_keep_null_fields_and_millisecond_utc_timestamps_when_answering_with_contract_shapes() {
-        String alertPath = "/api/v1/alerts/" + openAlertFor("AST-00001");
+        var alertPath = "/api/v1/alerts/" + openAlertFor("AST-00001");
 
-        JsonNode alert = body(get(operator(1), alertPath));
-        JsonNode page = body(get(operator(1), "/api/v1/alerts"));
-        JsonNode opened = body(get(operator(1), alertPath + "/audit")).get("items").get(0);
-        JsonNode position = body(get(operator(1), "/api/v1/assets/AST-00001"));
+        var alert = body(get(operator(1), alertPath));
+        var page = body(get(operator(1), "/api/v1/alerts"));
+        var opened = body(get(operator(1), alertPath + "/audit")).get("items").get(0);
+        var position = body(get(operator(1), "/api/v1/assets/AST-00001"));
 
         assertThat(alert.has("claimedBy") && alert.get("claimedBy").isNull()).isTrue();
         assertThat(alert.has("resolutionNote") && alert.get("resolutionNote").isNull()).isTrue();

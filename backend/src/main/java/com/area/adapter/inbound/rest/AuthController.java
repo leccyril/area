@@ -27,7 +27,7 @@ public class AuthController {
 
     @PostMapping("/api/v1/auth/login")
     public LoginResponseDto login(@RequestBody LoginRequestDto request) {
-        User user = users.authenticate(request.getUsername(), request.getPassword())
+        var user = users.authenticate(request.getUsername(), request.getPassword())
                 .orElseThrow(() -> new DomainException(ErrorCode.UNAUTHENTICATED, "Unknown user or wrong password"));
         return new LoginResponseDto(tokens.issue(user), TOKEN_TYPE, tokens.ttlSeconds(),
                 new LoginUserDto(user.username(), LoginUserDto.RoleEnum.fromValue(user.role().name())));

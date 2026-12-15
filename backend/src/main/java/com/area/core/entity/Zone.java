@@ -40,8 +40,8 @@ public class Zone {
 
     @PostLoad
     void readGeometry() {
-        JsonNode coordinates = geometry.get(COORDINATES);
-        List<Polygon> parts = new ArrayList<>();
+        var coordinates = geometry.get(COORDINATES);
+        var parts = new ArrayList<Polygon>();
         if (MULTI_POLYGON.equals(geometry.get(TYPE).asText())) {
             coordinates.forEach(polygon -> parts.add(readPolygon(polygon)));
         } else {
@@ -75,9 +75,9 @@ public class Zone {
     }
 
     private static Polygon readPolygon(JsonNode ringsNode) {
-        List<List<double[]>> rings = new ArrayList<>();
+        var rings = new ArrayList<List<double[]>>();
         ringsNode.forEach(ringNode -> {
-            List<double[]> ring = new ArrayList<>();
+            var ring = new ArrayList<double[]>();
             ringNode.forEach(point -> ring.add(new double[] {point.get(0).asDouble(), point.get(1).asDouble()}));
             rings.add(ring);
         });

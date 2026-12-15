@@ -42,10 +42,10 @@ public class AlertController {
     public AlertPageDto list(@RequestParam(required = false) String status,
             @RequestParam(required = false) String assetId, @RequestParam(required = false) String zoneId,
             @RequestParam(required = false) String limit, @RequestParam(required = false) String cursor) {
-        AlertStore.AlertFilter filter = new AlertStore.AlertFilter(parseStatus(status), assetId, zoneId);
+        var filter = new AlertStore.AlertFilter(parseStatus(status), assetId, zoneId);
         AlertQuery.AlertPage page =
                 queries.list(filter, decodeCursor(cursor), Limits.resolve(limit, DEFAULT_ALERTS, MAX_ALERTS));
-        String next = page.nextAfterAlertId() == null ? null : encodeCursor(page.nextAfterAlertId());
+        var next = page.nextAfterAlertId() == null ? null : encodeCursor(page.nextAfterAlertId());
         return new AlertPageDto(page.items().stream().map(ContractMapper::alert).toList(), next);
     }
 
@@ -72,7 +72,7 @@ public class AlertController {
     @PostMapping("/{alertId}/resolve")
     public AlertDto resolve(@PathVariable String alertId, @AuthenticationPrincipal Jwt jwt,
             @RequestBody(required = false) ResolveRequestDto request) {
-        String note = request == null ? null : request.getNote();
+        var note = request == null ? null : request.getNote();
         return ContractMapper.alert(commands.resolve(parseId(alertId), CurrentUser.of(jwt), note));
     }
 
@@ -105,7 +105,7 @@ public class AlertController {
             return 0;
         }
         try {
-            String decoded = new String(Base64.getUrlDecoder().decode(cursor), StandardCharsets.UTF_8);
+            var decoded = new String(Base64.getUrlDecoder().decode(cursor), StandardCharsets.UTF_8);
             if (decoded.startsWith(CURSOR_PREFIX)) {
                 return Long.parseLong(decoded.substring(CURSOR_PREFIX.length()));
             }

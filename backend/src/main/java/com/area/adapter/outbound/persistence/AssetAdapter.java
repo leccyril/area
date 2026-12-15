@@ -27,14 +27,14 @@ public class AssetAdapter implements AssetStore {
 
     @Override
     public void registerAndLock(List<String> assetIds) {
-        String[] ids = assetIds.toArray(String[]::new);
+        var ids = assetIds.toArray(String[]::new);
         assets.register(ids);
         assets.lockInOrder(ids);
     }
 
     @Override
     public Map<String, AssetPosition> findPositions(Collection<String> assetIds) {
-        Map<String, AssetPosition> byId = new LinkedHashMap<>();
+        var byId = new LinkedHashMap<String, AssetPosition>();
         if (assetIds.isEmpty()) {
             return byId;
         }
@@ -63,8 +63,8 @@ public class AssetAdapter implements AssetStore {
 
     @Override
     public Page<AssetPosition> findInBox(BoundingBox box, int limit) {
-        Limit overfetch = Limit.of(limit + 1);
-        List<AssetPosition> rows = box.crossesAntimeridian()
+        var overfetch = Limit.of(limit + 1);
+        var rows = box.crossesAntimeridian()
                 ? positions.findInBoxAcrossAntimeridian(box.minLat(), box.maxLat(), box.minLon(), box.maxLon(), overfetch)
                 : positions.findInBox(box.minLat(), box.maxLat(), box.minLon(), box.maxLon(), overfetch);
         return Page.ofOverfetched(rows, limit);

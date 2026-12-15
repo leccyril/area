@@ -36,7 +36,7 @@ public class ZoneController {
     @GetMapping("/api/v1/zones/{zoneId}/assets")
     public AssetPageDto assetsInZone(@PathVariable String zoneId,
             @RequestParam(required = false) String limit) {
-        Page<AssetPosition> page = assets.inZone(zoneId, Limits.resolve(limit, DEFAULT_ASSETS, MAX_ASSETS));
+        var page = assets.inZone(zoneId, Limits.resolve(limit, DEFAULT_ASSETS, MAX_ASSETS));
         return new AssetPageDto(page.items().stream().map(ContractMapper::assetPosition).toList(), page.truncated());
     }
 
@@ -51,7 +51,7 @@ public class ZoneController {
         }
 
         private static List<List<double[]>> rings(Polygon polygon) {
-            List<List<double[]>> rings = new ArrayList<>();
+            var rings = new ArrayList<List<double[]>>();
             rings.add(polygon.outer());
             rings.addAll(polygon.holes());
             return rings;

@@ -8,8 +8,8 @@ public record Polygon(List<double[]> outer, List<List<double[]>> holes) {
     private static final double HALF_TURN = 180.0;
 
     public static Polygon ofRings(List<List<double[]>> rings) {
-        boolean crossesAntimeridian = lonSpan(rings.get(0)) > HALF_TURN;
-        List<List<double[]>> normalised = crossesAntimeridian
+        var crossesAntimeridian = lonSpan(rings.get(0)) > HALF_TURN;
+        var normalised = crossesAntimeridian
                 ? rings.stream().map(Polygon::shiftWestToEast).toList()
                 : rings;
         return new Polygon(normalised.get(0), normalised.subList(1, normalised.size()));
@@ -24,11 +24,11 @@ public record Polygon(List<double[]> outer, List<List<double[]>> holes) {
     }
 
     private static boolean inRing(List<double[]> ring, double lat, double lon) {
-        boolean inside = false;
+        var inside = false;
         for (int i = 0, j = ring.size() - 1; i < ring.size(); j = i++) {
-            double[] a = ring.get(i);
-            double[] b = ring.get(j);
-            boolean straddles = (a[1] > lat) != (b[1] > lat);
+            var a = ring.get(i);
+            var b = ring.get(j);
+            var straddles = (a[1] > lat) != (b[1] > lat);
             if (straddles && lon < (b[0] - a[0]) * (lat - a[1]) / (b[1] - a[1]) + a[0]) {
                 inside = !inside;
             }
@@ -37,8 +37,8 @@ public record Polygon(List<double[]> outer, List<List<double[]>> holes) {
     }
 
     private static double lonSpan(List<double[]> ring) {
-        double min = ring.stream().mapToDouble(point -> point[0]).min().orElse(0);
-        double max = ring.stream().mapToDouble(point -> point[0]).max().orElse(0);
+        var min = ring.stream().mapToDouble(point -> point[0]).min().orElse(0);
+        var max = ring.stream().mapToDouble(point -> point[0]).max().orElse(0);
         return max - min;
     }
 

@@ -34,7 +34,7 @@ class HibernateStoreIT extends IntegrationTest {
         ingest(report("in-1", FIRST_ASSET, "2026-11-02T06:00:00.000Z", INSIDE_ALPHA_LAT, INSIDE_ALPHA_LON)
                 + "\n" + report("out-1", SECOND_ASSET, "2026-11-02T06:00:00.000Z", OUTSIDE_LAT, OUTSIDE_LON));
 
-        Page<AssetPosition> inside = assets.findInZone(ALPHA_ZONE, 10);
+        var inside = assets.findInZone(ALPHA_ZONE, 10);
 
         assertThat(inside.items()).extracting(AssetPosition::assetId).containsExactly(FIRST_ASSET);
         assertThat(inside.items().get(0).insideZones()).contains(ALPHA_ZONE);
@@ -44,12 +44,12 @@ class HibernateStoreIT extends IntegrationTest {
     void should_surface_a_deadlock_as_a_retryable_lock_failure_when_two_transactions_lock_in_opposite_order() {
         ingest(report("seed-1", FIRST_ASSET, "2026-11-02T06:00:00.000Z", OUTSIDE_LAT, OUTSIDE_LON)
                 + "\n" + report("seed-2", SECOND_ASSET, "2026-11-02T06:00:00.000Z", OUTSIDE_LAT, OUTSIDE_LON));
-        CyclicBarrier bothHoldOneLock = new CyclicBarrier(2);
-        List<Callable<Throwable>> transactions = new ArrayList<>();
+        var bothHoldOneLock = new CyclicBarrier(2);
+        var transactions = new ArrayList<Callable<Throwable>>();
         transactions.add(() -> lockInOrder(FIRST_ASSET, SECOND_ASSET, bothHoldOneLock));
         transactions.add(() -> lockInOrder(SECOND_ASSET, FIRST_ASSET, bothHoldOneLock));
 
-        List<Throwable> failures = inParallel(transactions).stream().filter(failure -> failure != null).toList();
+        var failures = inParallel(transactions).stream().filter(failure -> failure != null).toList();
 
         assertThat(failures).hasSize(1);
         assertThat(failures.get(0)).isInstanceOf(PessimisticLockingFailureException.class);

@@ -20,18 +20,18 @@ public final class MigrationCommand {
     }
 
     public static void run(Map<String, String> environment) throws SQLException {
-        Settings settings = new Settings(environment);
-        String url = settings.required("DB_URL");
-        String owner = settings.required("DB_OWNER_USER");
-        String ownerPassword = settings.required("DB_OWNER_PASSWORD");
-        String appRole = settings.required("DB_APP_USER");
+        var settings = new Settings(environment);
+        var url = settings.required("DB_URL");
+        var owner = settings.required("DB_OWNER_USER");
+        var ownerPassword = settings.required("DB_OWNER_PASSWORD");
+        var appRole = settings.required("DB_APP_USER");
         if (!ROLE_NAME.matcher(appRole).matches()) {
             throw new IllegalArgumentException("DB_APP_USER is not a valid role name");
         }
-        try (Connection connection = DriverManager.getConnection(url, owner, ownerPassword)) {
+        try (var connection = DriverManager.getConnection(url, owner, ownerPassword)) {
             ensureAppRole(connection, appRole, settings.required("DB_APP_PASSWORD"));
         }
-        MigrateResult result = Flyway.configure()
+        var result = Flyway.configure()
                 .dataSource(url, owner, ownerPassword)
                 .locations("classpath:db/migration")
                 .placeholders(Map.of("appRole", appRole))
@@ -44,14 +44,14 @@ public final class MigrationCommand {
 
     private static void ensureAppRole(Connection connection, String role, String password) throws SQLException {
         boolean exists;
-        try (PreparedStatement lookup = connection.prepareStatement("SELECT 1 FROM pg_roles WHERE rolname = ?")) {
+        try (var lookup = connection.prepareStatement("SELECT 1 FROM pg_roles WHERE rolname = ?")) {
             lookup.setString(1, role);
-            try (ResultSet rows = lookup.executeQuery()) {
+            try (var rows = lookup.executeQuery()) {
                 exists = rows.next();
             }
         }
-        String verb = exists ? "ALTER" : "CREATE";
-        try (Statement statement = connection.createStatement()) {
+        var verb = exists ? "ALTER" : "CREATE";
+        try (var statement = connection.createStatement()) {
             statement.execute(verb + " ROLE " + role + " LOGIN PASSWORD " + quoteLiteral(password));
         }
     }

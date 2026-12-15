@@ -20,9 +20,9 @@ public class FallbackErrorController implements ErrorController {
 
     @RequestMapping("/error")
     public ResponseEntity<ProblemDetail> error(HttpServletRequest request) {
-        Object status = request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE);
-        Object path = request.getAttribute(RequestDispatcher.ERROR_REQUEST_URI);
-        ErrorCode code = codeFor(status instanceof Integer value ? value : SERVER_ERROR_FLOOR);
+        var status = request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE);
+        var path = request.getAttribute(RequestDispatcher.ERROR_REQUEST_URI);
+        var code = codeFor(status instanceof Integer value ? value : SERVER_ERROR_FLOOR);
         return ResponseEntity.status(code.status())
                 .contentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .body(ProblemWriter.problem(code, code.title(), path == null ? request.getRequestURI() : path.toString()));

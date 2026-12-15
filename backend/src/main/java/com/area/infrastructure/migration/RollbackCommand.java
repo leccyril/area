@@ -22,15 +22,15 @@ public final class RollbackCommand {
         if (!REVERSIBLE_VERSIONS.contains(version)) {
             throw new IllegalArgumentException("Only migrations " + REVERSIBLE_VERSIONS + " have a rollback script");
         }
-        Settings settings = new Settings(environment);
-        try (Connection connection = DriverManager.getConnection(settings.required("DB_URL"),
+        var settings = new Settings(environment);
+        try (var connection = DriverManager.getConnection(settings.required("DB_URL"),
                 settings.required("DB_OWNER_USER"), settings.required("DB_OWNER_PASSWORD"))) {
             connection.setAutoCommit(false);
             requireLatestApplied(connection, version);
-            try (Statement statement = connection.createStatement()) {
+            try (var statement = connection.createStatement()) {
                 statement.execute(script(version));
             }
-            try (PreparedStatement history = connection.prepareStatement(
+            try (var history = connection.prepareStatement(
                     "DELETE FROM flyway_schema_history WHERE version = ?")) {
                 history.setString(1, version);
                 history.executeUpdate();
@@ -41,7 +41,7 @@ public final class RollbackCommand {
     }
 
     private static void requireLatestApplied(Connection connection, String version) throws SQLException {
-        try (Statement statement = connection.createStatement();
+        try (var statement = connection.createStatement();
                 var rows = statement.executeQuery(
                         "SELECT version FROM flyway_schema_history WHERE success ORDER BY installed_rank DESC LIMIT 1")) {
             if (!rows.next() || !version.equals(rows.getString(1))) {
@@ -51,8 +51,8 @@ public final class RollbackCommand {
     }
 
     private static String script(String version) throws IOException {
-        String resource = "/db/rollback/U" + version + ".sql";
-        try (InputStream stream = RollbackCommand.class.getResourceAsStream(resource)) {
+        var resource = "/db/rollback/U" + version + ".sql";
+        try (var stream = RollbackCommand.class.getResourceAsStream(resource)) {
             if (stream == null) {
                 throw new IllegalStateException("Missing " + resource);
             }

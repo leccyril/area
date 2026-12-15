@@ -48,7 +48,7 @@ public class IngestCounterAdapter implements IngestCounterStore {
 
     @Override
     public Totals totals() {
-        Object[] row = (Object[]) entityManager.createNativeQuery(TOTALS).getSingleResult();
+        var row = (Object[]) entityManager.createNativeQuery(TOTALS).getSingleResult();
         return new Totals(count(row[RECEIVED]), count(row[ACCEPTED]), count(row[DUPLICATES]), count(row[REJECTED]));
     }
 

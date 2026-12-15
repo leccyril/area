@@ -28,18 +28,18 @@ public class UserDirectory {
         if (properties.usersFile() == null || properties.usersFile().isBlank()) {
             throw new IllegalStateException("USERS_FILE is not set: mount the users file and point USERS_FILE at it");
         }
-        JsonNode users = mapper.readTree(Files.readAllBytes(Path.of(properties.usersFile())));
-        for (JsonNode user : users) {
-            String username = user.get("username").asText();
-            Role role = Role.valueOf(user.get("role").asText());
+        var users = mapper.readTree(Files.readAllBytes(Path.of(properties.usersFile())));
+        for (var user : users) {
+            var username = user.get("username").asText();
+            var role = Role.valueOf(user.get("role").asText());
             accounts.put(username, new Account(new User(username, role), encoder.encode(user.get("password").asText())));
         }
     }
 
     public Optional<User> authenticate(String username, String password) {
-        Account account = username == null ? null : accounts.get(username);
-        String hash = account == null ? decoyHash : account.passwordHash();
-        boolean matches = encoder.matches(password == null ? "" : password, hash);
+        var account = username == null ? null : accounts.get(username);
+        var hash = account == null ? decoyHash : account.passwordHash();
+        var matches = encoder.matches(password == null ? "" : password, hash);
         return account != null && matches ? Optional.of(account.user()) : Optional.empty();
     }
 

@@ -25,8 +25,8 @@ class SourceTypeIT extends IntegrationTest {
                 LINE.formatted("null", 6, ",\"source\":null"),
                 LINE.formatted("absent", 7, "")));
 
-        JsonNode all = body(get(operator(1), "/api/v1/assets/AST-00001/track")).get("items");
-        JsonNode unknown = body(get(operator(1), "/api/v1/assets/AST-00001/track?sourceType=UNKNOWN")).get("items");
+        var all = body(get(operator(1), "/api/v1/assets/AST-00001/track")).get("items");
+        var unknown = body(get(operator(1), "/api/v1/assets/AST-00001/track?sourceType=UNKNOWN")).get("items");
 
         assertThat(sourceTypes(all)).containsExactly(
                 "SATELLITE", "GROUND", "MOBILE", "UNKNOWN", "UNKNOWN", "UNKNOWN", "UNKNOWN");
@@ -54,7 +54,7 @@ class SourceTypeIT extends IntegrationTest {
                 UPDATE report SET source_type = NULL;
                 """);
         try {
-            JsonNode before = body(get(operator(1), "/api/v1/assets/AST-00001/track?sourceType=MOBILE")).get("items");
+            var before = body(get(operator(1), "/api/v1/assets/AST-00001/track?sourceType=MOBILE")).get("items");
 
             BackfillCommand.run(ownerSettings());
 
@@ -66,7 +66,7 @@ class SourceTypeIT extends IntegrationTest {
     }
 
     private static List<String> sourceTypes(JsonNode points) {
-        List<String> types = new ArrayList<>();
+        var types = new ArrayList<String>();
         points.forEach(point -> types.add(point.get("sourceType").asText()));
         return types;
     }

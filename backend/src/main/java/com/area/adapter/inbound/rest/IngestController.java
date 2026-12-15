@@ -38,11 +38,11 @@ public class IngestController {
     @PostMapping("/api/v1/reports/batch")
     public BatchResultDto batch(HttpServletRequest request) throws IOException {
         requireNdjson(request.getContentType());
-        List<ParsedLine> lines = reader.read(readBody(request));
+        var lines = reader.read(readBody(request));
         if (lines.size() > MAX_LINES) {
             throw new DomainException(ErrorCode.PAYLOAD_TOO_LARGE, "A batch holds at most " + MAX_LINES + " lines");
         }
-        BatchResult result = metrics.record(() -> ingest.ingest(lines, RequestIdFilter.current()));
+        var result = metrics.record(() -> ingest.ingest(lines, RequestIdFilter.current()));
         return ContractMapper.batchResult(result);
     }
 
@@ -61,8 +61,8 @@ public class IngestController {
         if (request.getContentLengthLong() > MAX_BODY_BYTES) {
             throw tooLarge();
         }
-        try (InputStream body = request.getInputStream()) {
-            byte[] bytes = body.readNBytes(MAX_BODY_BYTES + 1);
+        try (var body = request.getInputStream()) {
+            var bytes = body.readNBytes(MAX_BODY_BYTES + 1);
             if (bytes.length > MAX_BODY_BYTES) {
                 throw tooLarge();
             }

@@ -32,18 +32,18 @@ public class ReportLineParser {
     private final ObjectMapper mapper = new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
 
     public ParsedLine parse(int line, String raw) {
-        JsonNode node = readObject(raw);
+        var node = readObject(raw);
         if (node == null) {
             return rejected(line, RejectionCode.MALFORMED_JSON, "The line is not a JSON object", raw);
         }
-        Optional<String> missing = REQUIRED_FIELDS.stream().filter(field -> isMissing(node.get(field))).findFirst();
+        var missing = REQUIRED_FIELDS.stream().filter(field -> isMissing(node.get(field))).findFirst();
         if (missing.isPresent()) {
             return rejected(line, RejectionCode.MISSING_FIELD, missing.get() + " is required", raw);
         }
         if (!isCoordinate(node.get("lat"), MAX_LAT) || !isCoordinate(node.get("lon"), MAX_LON)) {
             return rejected(line, RejectionCode.INVALID_COORDINATE, "lat or lon is not a number in range", raw);
         }
-        Instant observedAt = readInstant(node.get("observedAt"));
+        var observedAt = readInstant(node.get("observedAt"));
         if (observedAt == null) {
             return rejected(line, RejectionCode.INVALID_TIMESTAMP, "observedAt is not an ISO-8601 instant", raw);
         }
@@ -59,7 +59,7 @@ public class ReportLineParser {
 
     private JsonNode readObject(String raw) {
         try {
-            JsonNode node = mapper.readTree(raw);
+            var node = mapper.readTree(raw);
             return node != null && node.isObject() ? node : null;
         } catch (JsonProcessingException e) {
             return null;
@@ -74,7 +74,7 @@ public class ReportLineParser {
         if (!value.isNumber()) {
             return false;
         }
-        double number = value.doubleValue();
+        var number = value.doubleValue();
         return Double.isFinite(number) && number >= -bound && number <= bound;
     }
 
@@ -83,9 +83,9 @@ public class ReportLineParser {
             return null;
         }
         try {
-            OffsetDateTime parsed = OffsetDateTime.parse(value.textValue(), DateTimeFormatter.ISO_OFFSET_DATE_TIME);
-            Instant instant = parsed.toInstant().truncatedTo(ChronoUnit.MILLIS);
-            int utcYear = instant.atOffset(java.time.ZoneOffset.UTC).getYear();
+            var parsed = OffsetDateTime.parse(value.textValue(), DateTimeFormatter.ISO_OFFSET_DATE_TIME);
+            var instant = parsed.toInstant().truncatedTo(ChronoUnit.MILLIS);
+            var utcYear = instant.atOffset(java.time.ZoneOffset.UTC).getYear();
             return utcYear >= MIN_YEAR && utcYear <= MAX_YEAR ? instant : null;
         } catch (DateTimeParseException e) {
             return null;
@@ -120,18 +120,18 @@ public class ReportLineParser {
     }
 
     private static String optionalText(JsonNode value) {
-        boolean usable = value != null && value.isTextual() && isStorable(value.textValue(), MAX_OPTIONAL_TEXT_LENGTH);
+        var usable = value != null && value.isTextual() && isStorable(value.textValue(), MAX_OPTIONAL_TEXT_LENGTH);
         return usable ? value.textValue() : null;
     }
 
     private static Double optionalNumber(JsonNode value) {
-        boolean usable = value != null && value.isNumber() && Double.isFinite(value.doubleValue());
+        var usable = value != null && value.isNumber() && Double.isFinite(value.doubleValue());
         return usable ? value.doubleValue() : null;
     }
 
     private static ParsedLine rejected(int line, RejectionCode code, String detail, String raw) {
-        String clean = raw.replace("\u0000", "");
-        String stored = clean.length() > MAX_STORED_RAW_LENGTH ? clean.substring(0, MAX_STORED_RAW_LENGTH) : clean;
+        var clean = raw.replace("\u0000", "");
+        var stored = clean.length() > MAX_STORED_RAW_LENGTH ? clean.substring(0, MAX_STORED_RAW_LENGTH) : clean;
         return new ParsedLine.Rejected(line, code, detail, stored);
     }
 }

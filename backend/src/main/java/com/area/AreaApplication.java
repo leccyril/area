@@ -20,7 +20,7 @@ public class AreaApplication {
 
     public static void main(String[] args) throws Exception {
         TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
-        String command = args.length > 0 ? args[0] : "";
+        var command = args.length > 0 ? args[0] : "";
         if (MIGRATE.equals(command)) {
             MigrationCommand.run(System.getenv());
             return;

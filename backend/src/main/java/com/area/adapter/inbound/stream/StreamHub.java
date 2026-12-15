@@ -47,7 +47,7 @@ public class StreamHub implements SmartLifecycle {
     }
 
     public BlockingQueue<String> subscribe() {
-        BlockingQueue<String> queue = new ArrayBlockingQueue<>(settings.clientQueueSize());
+        var queue = new ArrayBlockingQueue<String>(settings.clientQueueSize());
         clients.add(queue);
         return queue;
     }
@@ -82,7 +82,7 @@ public class StreamHub implements SmartLifecycle {
     public void start() {
         running = true;
         scheduler = Executors.newSingleThreadScheduledExecutor(Thread.ofPlatform().name("stream-flush").daemon().factory());
-        long interval = settings.flushInterval().toMillis();
+        var interval = settings.flushInterval().toMillis();
         scheduler.scheduleWithFixedDelay(this::flushSafely, interval, interval, TimeUnit.MILLISECONDS);
     }
 
@@ -151,7 +151,7 @@ public class StreamHub implements SmartLifecycle {
     }
 
     private void broadcast(String event) {
-        for (BlockingQueue<String> queue : clients) {
+        for (var queue : clients) {
             if (!queue.offer(event)) {
                 queue.clear();
                 queue.offer(RESYNC_EVENT);

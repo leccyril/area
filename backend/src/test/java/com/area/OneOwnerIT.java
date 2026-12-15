@@ -15,17 +15,17 @@ class OneOwnerIT extends IntegrationTest {
 
     @Test
     void should_let_exactly_one_operator_win_when_twenty_claim_at_once_across_both_instances() {
-        String alertId = openAlertFor("AST-00001");
-        int[] ports = bothInstancePorts();
-        List<Callable<HttpResponse<String>>> claims = new ArrayList<>();
-        for (int i = 1; i <= OPERATORS; i++) {
-            String username = operator(i);
+        var alertId = openAlertFor("AST-00001");
+        var ports = bothInstancePorts();
+        var claims = new ArrayList<Callable<HttpResponse<String>>>();
+        for (var i = 1; i <= OPERATORS; i++) {
+            var username = operator(i);
             token(username);
-            int instancePort = ports[i % ports.length];
+            var instancePort = ports[i % ports.length];
             claims.add(() -> postOn(instancePort, username, "/api/v1/alerts/" + alertId + "/claim", ""));
         }
 
-        List<HttpResponse<String>> responses = inParallel(claims);
+        var responses = inParallel(claims);
 
         assertThat(responses).filteredOn(response -> response.statusCode() == 200).hasSize(1);
         assertThat(responses).filteredOn(response -> response.statusCode() == 409)
@@ -35,14 +35,14 @@ class OneOwnerIT extends IntegrationTest {
                     assertThat(response.headers().firstValue("Content-Type")).hasValue("application/problem+json");
                 });
         assertThat(count("SELECT count(*) FROM alert_audit WHERE action = 'CLAIMED'")).isEqualTo(1);
-        String winner = body(responses.stream().filter(r -> r.statusCode() == 200).findFirst().orElseThrow())
+        var winner = body(responses.stream().filter(r -> r.statusCode() == 200).findFirst().orElseThrow())
                 .get("claimedBy").asText();
         assertThat(body(get(operator(1), "/api/v1/alerts/" + alertId)).get("claimedBy").asText()).isEqualTo(winner);
     }
 
     @Test
     void should_follow_lifecycle_table_when_commands_are_repeated_or_come_from_another_user() {
-        String path = "/api/v1/alerts/" + openAlertFor("AST-00001");
+        var path = "/api/v1/alerts/" + openAlertFor("AST-00001");
 
         assertThat(code(post(operator(1), path + "/release", ""))).isEqualTo("409 INVALID_STATE");
         assertThat(code(post(operator(1), path + "/resolve", "{\"note\":\"x\"}"))).isEqualTo("409 INVALID_STATE");

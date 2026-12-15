@@ -36,8 +36,8 @@ public class StreamController {
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
         response.setHeader("Cache-Control", "no-store");
         response.setHeader("X-Accel-Buffering", "no");
-        OutputStream out = response.getOutputStream();
-        BlockingQueue<String> queue = hub.subscribe();
+        var out = response.getOutputStream();
+        var queue = hub.subscribe();
         try {
             write(out, "event: hello\ndata: {\"instance\":\"" + instance.id() + "\"}\n\n");
             pump(queue, out, jwt.getExpiresAt());
@@ -51,7 +51,7 @@ public class StreamController {
     private void pump(BlockingQueue<String> queue, OutputStream out, Instant tokenExpiry)
             throws IOException, InterruptedException {
         while (hub.isRunning() && Instant.now().isBefore(tokenExpiry)) {
-            String event = queue.poll(heartbeatMillis, TimeUnit.MILLISECONDS);
+            var event = queue.poll(heartbeatMillis, TimeUnit.MILLISECONDS);
             if (StreamHub.CLOSE.equals(event)) {
                 return;
             }

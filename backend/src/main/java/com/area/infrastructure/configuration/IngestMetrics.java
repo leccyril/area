@@ -38,7 +38,7 @@ public class IngestMetrics {
 
     public BatchResult record(Supplier<BatchResult> ingest) {
         try {
-            BatchResult result = batches.record(ingest);
+            var result = batches.record(ingest);
             accepted.increment(result.accepted());
             duplicates.increment(result.duplicates());
             rejected.increment(result.rejected());
@@ -54,9 +54,9 @@ public class IngestMetrics {
 
     @Scheduled(fixedRate = SUMMARY_PERIOD_SECONDS * 1000)
     void logSummary() {
-        long lines = linesSinceSummary.getAndSet(0);
-        long rejectedLines = rejectedSinceSummary.getAndSet(0);
-        long failed = failuresSinceSummary.getAndSet(0);
+        var lines = linesSinceSummary.getAndSet(0);
+        var rejectedLines = rejectedSinceSummary.getAndSet(0);
+        var failed = failuresSinceSummary.getAndSet(0);
         if (lines > 0 || failed > 0) {
             LOG.info("ingest summary: {} lines/s, {} rejected lines, {} failed batches in the last {} s",
                     lines / SUMMARY_PERIOD_SECONDS, rejectedLines, failed, SUMMARY_PERIOD_SECONDS);

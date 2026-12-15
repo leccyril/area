@@ -21,10 +21,10 @@ public class AlertQuery {
     }
 
     public AlertPage list(AlertStore.AlertFilter filter, long afterAlertId, int limit) {
-        List<Alert> rows = alerts.findPage(filter, afterAlertId, limit + 1);
-        boolean hasMore = rows.size() > limit;
-        List<Alert> items = hasMore ? rows.subList(0, limit) : rows;
-        Long next = hasMore ? items.get(items.size() - 1).alertId() : null;
+        var rows = alerts.findPage(filter, afterAlertId, limit + 1);
+        var hasMore = rows.size() > limit;
+        var items = hasMore ? rows.subList(0, limit) : rows;
+        var next = hasMore ? items.get(items.size() - 1).alertId() : null;
         return new AlertPage(List.copyOf(items), next);
     }
 

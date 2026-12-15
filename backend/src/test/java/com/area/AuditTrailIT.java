@@ -14,7 +14,7 @@ class AuditTrailIT extends IntegrationTest {
 
     @Test
     void should_record_one_entry_per_state_change_and_none_for_repeated_commands() {
-        String path = "/api/v1/alerts/" + openAlertFor("AST-00001");
+        var path = "/api/v1/alerts/" + openAlertFor("AST-00001");
         post(operator(1), path + "/claim", "");
         post(operator(1), path + "/claim", "");
         post(operator(1), path + "/release", "");
@@ -23,8 +23,8 @@ class AuditTrailIT extends IntegrationTest {
         post(operator(2), path + "/resolve", "{\"note\":\"done\"}");
         post(operator(2), path + "/resolve", "{\"note\":\"done\"}");
 
-        List<String> trail = new ArrayList<>();
-        for (JsonNode entry : body(get(operator(1), path + "/audit")).get("items")) {
+        var trail = new ArrayList<String>();
+        for (var entry : body(get(operator(1), path + "/audit")).get("items")) {
             trail.add(entry.get("actor").asText() + " " + entry.get("action").asText() + " "
                     + entry.get("fromStatus").asText() + ">" + entry.get("toStatus").asText());
         }
@@ -39,7 +39,7 @@ class AuditTrailIT extends IntegrationTest {
 
     @Test
     void should_roll_back_state_change_when_audit_entry_cannot_be_written() {
-        String path = "/api/v1/alerts/" + openAlertFor("AST-00001");
+        var path = "/api/v1/alerts/" + openAlertFor("AST-00001");
         ownerJdbc().execute("ALTER TABLE alert_audit ADD CONSTRAINT refuse_claims CHECK (action <> 'CLAIMED') NOT VALID");
         try {
             var response = post(operator(1), path + "/claim", "");

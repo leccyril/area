@@ -16,7 +16,7 @@ public record Report(
         String source) {
 
     public boolean supersedes(Instant currentObservedAt, String currentReportId) {
-        int byTime = observedAt.compareTo(currentObservedAt);
+        var byTime = observedAt.compareTo(currentObservedAt);
         if (byTime != 0) {
             return byTime > 0;
         }

@@ -60,7 +60,7 @@ public class IngestBatch {
     }
 
     public BatchResult ingest(List<ParsedLine> lines, String requestId) {
-        for (int attempt = 1; ; attempt++) {
+        for (var attempt = 1; ; attempt++) {
             try {
                 return transaction.execute(status -> ingestInTransaction(lines, requestId));
             } catch (PessimisticLockingFailureException e) {
@@ -72,27 +72,27 @@ public class IngestBatch {
     }
 
     private BatchResult ingestInTransaction(List<ParsedLine> lines, String requestId) {
-        List<Report> valid = lines.stream()
+        var valid = lines.stream()
                 .filter(ParsedLine.Valid.class::isInstance)
                 .map(line -> ((ParsedLine.Valid) line).report())
                 .toList();
-        List<ParsedLine.Rejected> rejected = lines.stream()
+        var rejected = lines.stream()
                 .filter(ParsedLine.Rejected.class::isInstance)
                 .map(ParsedLine.Rejected.class::cast)
                 .toList();
-        List<Report> accepted = storeNewReports(valid);
+        var accepted = storeNewReports(valid);
         applyToCurrentPositions(accepted);
         rejections.save(requestId, rejected);
-        int duplicates = valid.size() - accepted.size();
+        var duplicates = valid.size() - accepted.size();
         counters.add(instance.id(), lines.size(), accepted.size(), duplicates, rejected.size());
         return new BatchResult(lines.size(), accepted.size(), duplicates, rejected.size(), rejected);
     }
 
     private List<Report> storeNewReports(List<Report> valid) {
-        Map<String, Report> firstPerId = new LinkedHashMap<>();
+        var firstPerId = new LinkedHashMap<String, Report>();
         valid.forEach(report -> firstPerId.putIfAbsent(report.reportId(), report));
-        List<Report> ordered = firstPerId.values().stream().sorted(Comparator.comparing(Report::reportId)).toList();
-        Set<String> stored = reports.insertNew(ordered);
+        var ordered = firstPerId.values().stream().sorted(Comparator.comparing(Report::reportId)).toList();
+        var stored = reports.insertNew(ordered);
         return firstPerId.values().stream().filter(report -> stored.contains(report.reportId())).toList();
     }
 
@@ -100,15 +100,15 @@ public class IngestBatch {
         if (accepted.isEmpty()) {
             return;
         }
-        Map<String, List<Report>> byAsset = new TreeMap<>();
+        var byAsset = new TreeMap<String, List<Report>>();
         accepted.forEach(report -> byAsset.computeIfAbsent(report.assetId(), id -> new ArrayList<>()).add(report));
         assets.registerAndLock(List.copyOf(byAsset.keySet()));
-        Map<String, AssetPosition> current = assets.findPositions(byAsset.keySet());
-        List<AssetPosition> moved = new ArrayList<>();
-        List<Long> openedAlerts = new ArrayList<>();
+        var current = assets.findPositions(byAsset.keySet());
+        var moved = new ArrayList<AssetPosition>();
+        var openedAlerts = new ArrayList<Long>();
         byAsset.forEach((assetId, assetReports) -> {
-            AssetPosition before = current.get(assetId);
-            AssetPosition after = advance(before, assetReports, openedAlerts);
+            var before = current.get(assetId);
+            var after = advance(before, assetReports, openedAlerts);
             if (after != before) {
                 moved.add(after);
             }
@@ -119,14 +119,14 @@ public class IngestBatch {
     }
 
     private AssetPosition advance(AssetPosition start, List<Report> reportsInDeliveryOrder, List<Long> openedAlerts) {
-        AssetPosition position = start;
-        for (Report report : reportsInDeliveryOrder) {
-            boolean late = position != null && !report.supersedes(position.observedAt(), position.reportId());
+        var position = start;
+        for (var report : reportsInDeliveryOrder) {
+            var late = position != null && !report.supersedes(position.observedAt(), position.reportId());
             if (late) {
                 continue;
             }
-            Set<String> inside = zones.zonesContaining(report.lat(), report.lon());
-            Set<String> insideBefore = position == null ? Set.of() : position.insideZones();
+            var inside = zones.zonesContaining(report.lat(), report.lon());
+            var insideBefore = position == null ? Set.<String>of() : position.insideZones();
             inside.stream()
                     .filter(zoneId -> !insideBefore.contains(zoneId) && zones.raisesAlerts(zoneId))
                     .forEach(zoneId -> openAlert(report, zoneId, openedAlerts));

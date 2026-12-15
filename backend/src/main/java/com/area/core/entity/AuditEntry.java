@@ -54,7 +54,7 @@ public class AuditEntry {
     }
 
     public AuditEntry forAlert(long ownerAlertId) {
-        AuditEntry entry = new AuditEntry(at, actor, action, fromStatus, toStatus);
+        var entry = new AuditEntry(at, actor, action, fromStatus, toStatus);
         entry.alertId = ownerAlertId;
         return entry;
     }

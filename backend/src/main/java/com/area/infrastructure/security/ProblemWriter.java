@@ -22,7 +22,7 @@ public class ProblemWriter {
     }
 
     public static ProblemDetail problem(ErrorCode code, String detail, String path) {
-        ProblemDetail problem = ProblemDetail.forStatus(code.status());
+        var problem = ProblemDetail.forStatus(code.status());
         problem.setTitle(code.title());
         problem.setDetail(detail);
         problem.setInstance(URI.create(path));

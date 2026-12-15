@@ -13,7 +13,7 @@ final class Limits {
             return defaultLimit;
         }
         try {
-            int limit = Integer.parseInt(raw.strip());
+            var limit = Integer.parseInt(raw.strip());
             if (limit >= 1 && limit <= maxLimit) {
                 return limit;
             }

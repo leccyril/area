@@ -32,7 +32,7 @@ class ZoneGeometryTest {
 
     @Test
     void should_give_same_answer_when_ring_is_wound_clockwise() {
-        Polygon clockwise = Polygon.ofRings(List.of(List.of(
+        var clockwise = Polygon.ofRings(List.of(List.of(
                 point(170.5, 35.1), point(170.7, 35.7), point(171.2, 35.8), point(171.6, 35.5),
                 point(171.5, 35.0), point(170.9, 34.95), point(170.5, 35.1))));
 

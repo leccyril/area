@@ -36,7 +36,7 @@ public class ChangePublisherAdapter implements ChangePublisher {
     }
 
     private void notifyInChunks(String channel, Collection<String> ids) {
-        for (String payload : chunk(ids)) {
+        for (var payload : chunk(ids)) {
             entityManager.createNativeQuery(NOTIFY, Integer.class)
                     .setParameter("channel", channel)
                     .setParameter("payload", payload)
@@ -45,9 +45,9 @@ public class ChangePublisherAdapter implements ChangePublisher {
     }
 
     private static List<String> chunk(Collection<String> ids) {
-        List<String> payloads = new ArrayList<>();
-        StringBuilder current = new StringBuilder();
-        for (String id : ids) {
+        var payloads = new ArrayList<String>();
+        var current = new StringBuilder();
+        for (var id : ids) {
             if (current.length() + id.length() + 1 > MAX_PAYLOAD_LENGTH) {
                 payloads.add(current.toString());
                 current.setLength(0);

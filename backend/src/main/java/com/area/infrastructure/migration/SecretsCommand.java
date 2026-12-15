@@ -18,13 +18,13 @@ public final class SecretsCommand {
     }
 
     public static void run(Map<String, String> environment) throws IOException {
-        Path directory = Path.of(environment.getOrDefault("SECRETS_DIR", DEFAULT_DIRECTORY));
-        SecureRandom random = new SecureRandom();
-        int created = 0;
-        for (String name : FILES) {
-            Path file = directory.resolve(name);
+        var directory = Path.of(environment.getOrDefault("SECRETS_DIR", DEFAULT_DIRECTORY));
+        var random = new SecureRandom();
+        var created = 0;
+        for (var name : FILES) {
+            var file = directory.resolve(name);
             if (Files.notExists(file)) {
-                byte[] secret = new byte[SECRET_BYTES];
+                var secret = new byte[SECRET_BYTES];
                 random.nextBytes(secret);
                 Files.writeString(file, HexFormat.of().formatHex(secret));
                 created++;

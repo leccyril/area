@@ -41,7 +41,7 @@ public class AssetPosition {
     }
 
     public static AssetPosition of(Report report, Set<String> insideZones) {
-        AssetPosition position = new AssetPosition();
+        var position = new AssetPosition();
         position.id = report.assetId();
         position.kind = report.kind();
         position.reportId = report.reportId();

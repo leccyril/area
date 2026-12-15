@@ -15,19 +15,19 @@ class ExactlyOnceIT extends IntegrationTest {
 
     @Test
     void should_store_each_report_once_when_same_batch_is_delivered_in_parallel_to_both_instances() {
-        StringBuilder batch = new StringBuilder();
-        for (int i = 0; i < 200; i++) {
+        var batch = new StringBuilder();
+        for (var i = 0; i < 200; i++) {
             batch.append(report("r-" + i, "AST-%05d".formatted(i % 20), "2026-11-02T06:00:%02d.000Z".formatted(i % 60),
                     INSIDE_ALPHA_LAT, INSIDE_ALPHA_LON)).append('\n');
         }
-        int[] ports = bothInstancePorts();
-        List<Callable<HttpResponse<String>>> deliveries = new ArrayList<>();
-        for (int i = 0; i < DELIVERIES; i++) {
-            int instancePort = ports[i % ports.length];
+        var ports = bothInstancePorts();
+        var deliveries = new ArrayList<Callable<HttpResponse<String>>>();
+        for (var i = 0; i < DELIVERIES; i++) {
+            var instancePort = ports[i % ports.length];
             deliveries.add(() -> ingestOn(instancePort, batch.toString()));
         }
 
-        List<HttpResponse<String>> responses = inParallel(deliveries);
+        var responses = inParallel(deliveries);
 
         assertThat(responses).allSatisfy(response -> assertThat(response.statusCode()).isEqualTo(200));
         assertThat(responses.stream().mapToInt(response -> body(response).get("accepted").asInt()).sum()).isEqualTo(200);
@@ -40,7 +40,7 @@ class ExactlyOnceIT extends IntegrationTest {
     @Test
     void should_change_nothing_when_report_is_delivered_again_later_with_different_content() {
         ingest(report("r-1", "AST-00001", "2026-11-02T06:00:00.000Z", OUTSIDE_LAT, OUTSIDE_LON));
-        String positionBefore = get(operator(1), "/api/v1/assets/AST-00001").body();
+        var positionBefore = get(operator(1), "/api/v1/assets/AST-00001").body();
 
         var again = ingest(report("r-1", "AST-00001", "2026-11-02T07:00:00.000Z", INSIDE_ALPHA_LAT, INSIDE_ALPHA_LON));
 

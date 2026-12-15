@@ -17,12 +17,12 @@ class OneActiveAlertIT extends IntegrationTest {
 
     @Test
     void should_never_hold_two_active_alerts_when_entries_are_delivered_in_parallel_to_both_instances() {
-        int[] ports = bothInstancePorts();
-        List<Callable<HttpResponse<String>>> deliveries = new ArrayList<>();
-        for (int i = 0; i < BATCHES; i++) {
-            int minute = i;
-            int instancePort = ports[i % ports.length];
-            String batch = report("out-" + i, "AST-00001", "2026-11-02T06:%02d:00.000Z".formatted(minute), OUTSIDE_LAT, OUTSIDE_LON)
+        var ports = bothInstancePorts();
+        var deliveries = new ArrayList<Callable<HttpResponse<String>>>();
+        for (var i = 0; i < BATCHES; i++) {
+            var minute = i;
+            var instancePort = ports[i % ports.length];
+            var batch = report("out-" + i, "AST-00001", "2026-11-02T06:%02d:00.000Z".formatted(minute), OUTSIDE_LAT, OUTSIDE_LON)
                     + "\n" + report("in-" + i, "AST-00001", "2026-11-02T06:%02d:30.000Z".formatted(minute),
                             INSIDE_ALPHA_LAT, INSIDE_ALPHA_LON);
             deliveries.add(() -> ingestOn(instancePort, batch));
@@ -46,7 +46,7 @@ class OneActiveAlertIT extends IntegrationTest {
 
     @Test
     void should_raise_new_alert_on_next_entry_only_after_previous_one_is_resolved() {
-        String alertId = openAlertFor("AST-00001");
+        var alertId = openAlertFor("AST-00001");
         ingest(report("out-1", "AST-00001", "2026-11-02T06:01:00.000Z", OUTSIDE_LAT, OUTSIDE_LON));
         ingest(report("in-2", "AST-00001", "2026-11-02T06:02:00.000Z", INSIDE_ALPHA_LAT, INSIDE_ALPHA_LON));
         assertThat(count("SELECT count(*) FROM alert")).isEqualTo(1);
