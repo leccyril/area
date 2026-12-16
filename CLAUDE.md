@@ -146,4 +146,5 @@ backend/src/main/java/com/area/
 ## After changing Java code
 
 Check before continuing: no secret or injection risk, layers respected, conventions above, no duplication.
+Remove every unused import from the files you changed, including one that was already there.
 Report any issue found instead of silently moving on.
