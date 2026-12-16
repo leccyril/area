@@ -139,7 +139,8 @@ Geometry is planar in longitude and latitude, which matches how the zones are dr
 Laptop: 16 cores, 30 GB, NVMe; the whole stack in Docker with the limits of the compose file.
 
 **Ingest.** `python3 tools/replay.py --speed max` (4 connections, 250 lines per batch) on an empty database:
-225,748 lines in 22.4 s, **10,067 lines per second**, no HTTP error, no retry. Totals after the run match an
+225,748 lines in 25.4 s, **8,886 lines per second** (median of three runs, 8,815 to 9,487; 7,550 right after
+a cold start), no HTTP error, no retry. Totals after the run match an
 independent count of the file made with a script: 215,965 / 8,920 / 863, 3,000 assets, 253 alerts. A second
 replay of the same file: 0 accepted, 224,885 duplicates, positions and alerts unchanged. The bottleneck is
 the per-batch transaction (index maintenance on `report` and the commit); the Java side is idle most of the
@@ -149,20 +150,20 @@ time.
 
 | Matching assets | Requests | p50 | p95 | p99 |
 |---|---|---|---|---|
-| 720 to 957 | 4,000 | 20.9 ms | **38.0 ms** | 46.7 ms |
-| 1,000 (limit reached) | 2,000 | 24.7 ms | 39.9 ms | 47.9 ms |
+| 720 to 957 | 4,000 | 20.5 ms | **34.9 ms** | 41.4 ms |
+| 1,000 (limit reached, `--width 12 --height 9`) | 2,000 | 20.7 ms | 37.1 ms | 44.4 ms |
 
 ```
-Limit (actual time=2.300..2.503 rows=872)
-  -> Sort  Sort Key: id COLLATE "C"  Sort Method: quicksort  Memory: 148kB
-       -> Seq Scan on asset_position (actual time=0.032..1.156 rows=872)
+Limit (actual time=1.871..2.069 rows=872)
+  -> Sort  Sort Key: asset_id COLLATE "C"  Sort Method: quicksort  Memory: 149kB
+       -> Seq Scan on asset_position (actual time=0.021..0.995 rows=872)
             Filter: lat BETWEEN 34 AND 39.5 AND lon BETWEEN 168 AND 175   Rows Removed by Filter: 2128
-            Buffers: shared hit=114
-Execution Time: 2.736 ms
+            Buffers: shared hit=110
+Execution Time: 2.285 ms
 ```
 
-A sequential scan is the right plan for 3,000 rows in 114 pages. After 206,820 position updates the table
-is 912 kB and 206,748 of the updates were HOT. Most of the 38 ms is JSON serialisation of about 900 objects
+A sequential scan is the right plan for 3,000 rows in 110 pages. After 204,594 position updates the table
+is 880 kB and 204,593 of the updates were HOT. Most of the 35 ms is JSON serialisation of about 900 objects
 and the proxy hop.
 
 **Upgrade.** See the rehearsal in [docs/CR-1.md](docs/CR-1.md).
@@ -213,7 +214,7 @@ What depends on PostgreSQL, and what I would do on MariaDB or MySQL:
   `CONCAT(asset_id, '|', zone_id)` while the alert is open or claimed and NULL once resolved, with a unique
   index: NULLs do not collide, so the guarantee is the same.
 - **`ON CONFLICT DO NOTHING RETURNING` (R1, R3).** `INSERT IGNORE` hides other errors, so I would use
-  `INSERT ... ON DUPLICATE KEY UPDATE id = id` and read the row count per statement, or insert
+  `INSERT ... ON DUPLICATE KEY UPDATE report_id = report_id` and read the row count per statement, or insert
   row by row inside the transaction. MariaDB has `RETURNING` on insert; MySQL does not.
 - **`unnest` of arrays for batch statements.** Multi-row `VALUES` or JDBC batching instead.
 - **LISTEN/NOTIFY.** No equivalent. Each instance would poll a `change_log` table written in the same
