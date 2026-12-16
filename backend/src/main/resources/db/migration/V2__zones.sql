@@ -1,4 +1,4 @@
-INSERT INTO zone (id, name, zone_class, geometry) VALUES
+INSERT INTO zone (zone_id, name, zone_class, geometry) VALUES
     ('Z-01', 'Alpha Range', 'RESTRICTED', '{"type":"Polygon","coordinates":[[[168.0,38.0],[168.8,38.0],[168.8,38.6],[168.0,38.6],[168.0,38.0]]]}'),
     ('Z-02', 'Bravo Corridor', 'RESTRICTED', '{"type":"Polygon","coordinates":[[[170.5,35.1],[170.7,35.7],[171.2,35.8],[171.6,35.5],[171.5,35.0],[170.9,34.95],[170.5,35.1]]]}'),
     ('Z-03', 'Charlie Basin', 'RESTRICTED', '{"type":"Polygon","coordinates":[[[172.5,39.0],[173.9,39.0],[173.9,40.1],[172.5,40.1],[172.5,39.0]],[[173.0,39.4],[173.0,39.8],[173.4,39.8],[173.4,39.4],[173.0,39.4]]]}'),

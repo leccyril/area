@@ -11,15 +11,15 @@ public final class BackfillCommand {
 
     private static final String NEXT_BATCH = """
             WITH batch AS (
-                SELECT id FROM report
-                WHERE id > ? AND source_type IS NULL
-                ORDER BY id LIMIT ?
+                SELECT report_id FROM report
+                WHERE report_id > ? AND source_type IS NULL
+                ORDER BY report_id LIMIT ?
             ), updated AS (
                 UPDATE report SET source_type = report_source_type(source)
-                FROM batch WHERE report.id = batch.id
-                RETURNING report.id
+                FROM batch WHERE report.report_id = batch.report_id
+                RETURNING report.report_id
             )
-            SELECT count(*), max(id) FROM updated
+            SELECT count(*), max(report_id) FROM updated
             """;
 
     private BackfillCommand() {

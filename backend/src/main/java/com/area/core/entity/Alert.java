@@ -16,6 +16,7 @@ public class Alert {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "alert_id")
     private Long id;
 
     @Column(nullable = false, updatable = false)

@@ -107,8 +107,9 @@ backend/src/main/java/com/area/
 - An entity field carries `@Column` only when it says something the default does not: another column name
   (`line` is `line_no`) or an attribute (`nullable`, `insertable`, `updatable`). The default name is the
   field name in snake_case (`headingDeg` is `heading_deg`).
-- The primary key column of every table is `id`; a column that points to another table keeps the
-  `<table>_id` name (`alert.asset_id`, `asset_position.report_id`).
+- Primary key columns keep the names released in v1.0.0 (`report_id`, `asset_id`, `zone_id`, `alert_id`,
+  `audit_id`, `rejected_id`); the entity field is `id` with `@Column(name = ...)`. Renaming one breaks the
+  upgrade: Flyway refuses the changed checksum and v1.0.0 still reads the old name.
 - A rule that can be a database constraint is a database constraint. Never protect a rule with an in-memory
   lock or cache: the other instance does not see it.
 - Console: positions live outside React; React state is for alerts, selection, session and connection.

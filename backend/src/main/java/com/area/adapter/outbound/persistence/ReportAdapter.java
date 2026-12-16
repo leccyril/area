@@ -23,7 +23,7 @@ import org.springframework.stereotype.Repository;
 public class ReportAdapter implements ReportStore {
 
     private static final String INSERT_NEW = """
-            INSERT INTO report (id, asset_id, observed_at, lat, lon, kind, speed_kn, heading_deg, source,
+            INSERT INTO report (report_id, asset_id, observed_at, lat, lon, kind, speed_kn, heading_deg, source,
                                 source_type)
             SELECT report_id, asset_id, observed_at, lat, lon, kind, speed_kn, heading_deg, source,
                    report_source_type(source)
@@ -31,19 +31,19 @@ public class ReportAdapter implements ReportStore {
                         cast(:lats AS float8[]), cast(:lons AS float8[]), cast(:kinds AS text[]),
                         cast(:speeds AS float8[]), cast(:headings AS float8[]), cast(:sources AS text[]))
                  AS t(report_id, asset_id, observed_at, lat, lon, kind, speed_kn, heading_deg, source)
-            ON CONFLICT (id) DO NOTHING
-            RETURNING id
+            ON CONFLICT (report_id) DO NOTHING
+            RETURNING report_id
             """;
 
     private static final String TRACK_SELECT = """
-            SELECT id AS report_id, observed_at, lat, lon, source,
+            SELECT report_id, observed_at, lat, lon, source,
                    coalesce(source_type, report_source_type(source)) AS source_type
             FROM report
             WHERE asset_id = :assetId AND observed_at >= :from AND observed_at <= :to
             """;
     private static final String TRACK_SOURCE_TYPE =
             "  AND coalesce(source_type, report_source_type(source)) = :sourceType\n";
-    private static final String TRACK_ORDER = "ORDER BY observed_at, id";
+    private static final String TRACK_ORDER = "ORDER BY observed_at, report_id";
 
     private final EntityManager entityManager;
 

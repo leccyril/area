@@ -3,6 +3,7 @@ package com.area.core.entity;
 import static com.area.common.Constants.*;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -20,6 +21,7 @@ import org.hibernate.type.SqlTypes;
 public class Zone {
 
     @Id
+    @Column(name = "zone_id")
     private String id;
 
     private String name;

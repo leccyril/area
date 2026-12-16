@@ -14,7 +14,7 @@ public interface AssetPositionRepository extends JpaRepository<AssetPosition, St
     // Native: one statement per batch, and the upsert repeats the event-time comparison in SQL.
     @Modifying
     @Query(nativeQuery = true, value = """
-            INSERT INTO asset_position (id, kind, report_id, observed_at, lat, lon, speed_kn, heading_deg,
+            INSERT INTO asset_position (asset_id, kind, report_id, observed_at, lat, lon, speed_kn, heading_deg,
                                         source, inside_zones, updated_at)
             SELECT asset_id, kind, report_id, observed_at, lat, lon, speed_kn, heading_deg, source,
                    string_to_array(zones, ','), now()
@@ -23,7 +23,7 @@ public interface AssetPositionRepository extends JpaRepository<AssetPosition, St
                         cast(:speeds AS float8[]), cast(:headings AS float8[]), cast(:sources AS text[]),
                         cast(:zones AS text[]))
                  AS t(asset_id, kind, report_id, observed_at, lat, lon, speed_kn, heading_deg, source, zones)
-            ON CONFLICT (id) DO UPDATE SET
+            ON CONFLICT (asset_id) DO UPDATE SET
                 kind = EXCLUDED.kind, report_id = EXCLUDED.report_id, observed_at = EXCLUDED.observed_at,
                 lat = EXCLUDED.lat, lon = EXCLUDED.lon, speed_kn = EXCLUDED.speed_kn,
                 heading_deg = EXCLUDED.heading_deg, source = EXCLUDED.source,
@@ -54,6 +54,6 @@ public interface AssetPositionRepository extends JpaRepository<AssetPosition, St
             @Param("minLon") double minLon, @Param("maxLon") double maxLon, Limit limit);
 
     @Query(nativeQuery = true,
-            value = "SELECT * FROM asset_position WHERE :zoneId = ANY(inside_zones) ORDER BY id LIMIT :limit")
+            value = "SELECT * FROM asset_position WHERE :zoneId = ANY(inside_zones) ORDER BY asset_id LIMIT :limit")
     List<AssetPosition> findInZone(@Param("zoneId") String zoneId, @Param("limit") int limit);
 }

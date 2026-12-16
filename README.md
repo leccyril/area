@@ -59,7 +59,7 @@ the new owner.
 
 | Rule | Mechanism | Test |
 |---|---|---|
-| R1 exactly once | `report.id` is the primary key; inserts use `ON CONFLICT DO NOTHING RETURNING`, and only returned rows go on to positions and alerts. A retry racing the original waits on the unique index, then sees a duplicate. | `ExactlyOnceIT` (same batch 12 times in parallel on two instances) |
+| R1 exactly once | `report.report_id` is the primary key; inserts use `ON CONFLICT DO NOTHING RETURNING`, and only returned rows go on to positions and alerts. A retry racing the original waits on the unique index, then sees a duplicate. | `ExactlyOnceIT` (same batch 12 times in parallel on two instances) |
 | R2 event time | The batch takes a row lock per asset, then compares `(observedAt, reportId)` with the current position; the `UPDATE` repeats the comparison in SQL. Lines are applied in delivery order, never sorted, so a late line stays late. Ties on `observedAt` go to the greater `reportId`, so the result does not depend on arrival order. | `EventTimeOrderIT` (600 shuffled reports in 12 parallel batches) |
 | R3 one active alert | Partial unique index on `(asset_id, zone_id) WHERE status IN ('OPEN','CLAIMED')`; alerts are inserted with `ON CONFLICT ... DO NOTHING`. | `OneActiveAlertIT` (16 parallel entries; direct SQL insert refused) |
 | R4 one owner | `SELECT ... FOR UPDATE` on the alert, then the transition; a check constraint ties the owner columns to the status. | `OneOwnerIT` (20 operators claim at once on two instances: one 200, nineteen 409) |
@@ -259,7 +259,7 @@ What depends on PostgreSQL, and what I would do on MariaDB or MySQL:
 
 ## Effort
 
-TODO(author): actual hours, and how they split between design, review, testing and documentation.
+Leclerc cyril: around 10 hours (3 saturdays, 4 sundays, 2 wednesday), More on redesign and testing.
 
 ## AI-assisted development
 
@@ -302,5 +302,3 @@ reviewed them, ran the system and the measurements, and I own every line.
    parallel tests was configured through `SpringApplicationBuilder.properties()`, which has the lowest
    precedence, so the value of the application configuration file won and the instance could not connect. Noticed because the
    two-instance tests failed at start-up; the values are now passed as command-line arguments.
-
-Leclerc cyril: review this section and adjust it to what you did yourself.

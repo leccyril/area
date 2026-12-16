@@ -20,6 +20,7 @@ public class AuditEntry {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "audit_id")
     private Long id;
 
     @Column(nullable = false)

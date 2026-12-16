@@ -11,6 +11,7 @@ import org.hibernate.annotations.Immutable;
 public class Asset {
 
     @Id
+    @Column(name = "asset_id")
     private String id;
 
     @Column(insertable = false, updatable = false)

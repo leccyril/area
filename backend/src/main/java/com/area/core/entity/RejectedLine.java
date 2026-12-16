@@ -13,6 +13,7 @@ import org.hibernate.annotations.Immutable;
 public class RejectedLine {
 
     @Id
+    @Column(name = "rejected_id")
     private Long id;
 
     private Instant receivedAt;

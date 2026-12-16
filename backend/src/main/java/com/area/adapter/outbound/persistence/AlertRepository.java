@@ -19,7 +19,7 @@ public interface AlertRepository extends JpaRepository<Alert, Long>, JpaSpecific
             INSERT INTO alert (asset_id, zone_id, status, trigger_report_id, trigger_observed_at)
             VALUES (:assetId, :zoneId, 'OPEN', :reportId, :observedAt)
             ON CONFLICT (asset_id, zone_id) WHERE status IN ('OPEN', 'CLAIMED') DO NOTHING
-            RETURNING id
+            RETURNING alert_id
             """)
     List<Long> openIfNoneActive(@Param("assetId") String assetId, @Param("zoneId") String zoneId,
             @Param("reportId") String reportId, @Param("observedAt") Instant observedAt);
