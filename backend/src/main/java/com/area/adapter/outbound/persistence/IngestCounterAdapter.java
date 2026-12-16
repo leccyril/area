@@ -1,5 +1,7 @@
 package com.area.adapter.outbound.persistence;
 
+import static com.area.common.Constants.*;
+
 import com.area.core.port.IngestCounterStore;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -24,11 +26,6 @@ public class IngestCounterAdapter implements IngestCounterStore {
             FROM ingest_counter
             """;
 
-    private static final int RECEIVED = 0;
-    private static final int ACCEPTED = 1;
-    private static final int DUPLICATES = 2;
-    private static final int REJECTED = 3;
-
     private final EntityManager entityManager;
 
     public IngestCounterAdapter(EntityManager entityManager) {
@@ -49,7 +46,8 @@ public class IngestCounterAdapter implements IngestCounterStore {
     @Override
     public Totals totals() {
         var row = (Object[]) entityManager.createNativeQuery(TOTALS).getSingleResult();
-        return new Totals(count(row[RECEIVED]), count(row[ACCEPTED]), count(row[DUPLICATES]), count(row[REJECTED]));
+        return new Totals(count(row[RECEIVED_INDEX]), count(row[ACCEPTED_INDEX]),
+                count(row[DUPLICATES_INDEX]), count(row[REJECTED_INDEX]));
     }
 
     private static long count(Object value) {

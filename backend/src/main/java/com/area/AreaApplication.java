@@ -1,5 +1,7 @@
 package com.area;
 
+import static com.area.common.Constants.*;
+
 import com.area.infrastructure.migration.BackfillCommand;
 import com.area.infrastructure.migration.MigrationCommand;
 import com.area.infrastructure.migration.RollbackCommand;
@@ -13,27 +15,22 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableScheduling
 public class AreaApplication {
 
-    private static final String MIGRATE = "migrate";
-    private static final String INIT_SECRETS = "init-secrets";
-    private static final String BACKFILL = "backfill";
-    private static final String ROLLBACK = "rollback";
-
     public static void main(String[] args) throws Exception {
         TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
         var command = args.length > 0 ? args[0] : "";
-        if (MIGRATE.equals(command)) {
+        if (MIGRATE_COMMAND.equals(command)) {
             MigrationCommand.run(System.getenv());
             return;
         }
-        if (INIT_SECRETS.equals(command)) {
+        if (INIT_SECRETS_COMMAND.equals(command)) {
             SecretsCommand.run(System.getenv());
             return;
         }
-        if (BACKFILL.equals(command)) {
+        if (BACKFILL_COMMAND.equals(command)) {
             BackfillCommand.run(System.getenv());
             return;
         }
-        if (ROLLBACK.equals(command) && args.length > 1) {
+        if (ROLLBACK_COMMAND.equals(command) && args.length > 1) {
             RollbackCommand.run(System.getenv(), args[1]);
             return;
         }

@@ -1,6 +1,7 @@
 package com.area.adapter.inbound.stream;
 
-import com.area.adapter.outbound.notify.ChangePublisherAdapter;
+import static com.area.common.Constants.*;
+
 import org.postgresql.PGConnection;
 import org.postgresql.PGNotification;
 import org.slf4j.Logger;
@@ -65,8 +66,8 @@ public class ChangeListener implements SmartLifecycle {
 
     private void listen(Connection connection) throws SQLException {
         try (var statement = connection.createStatement()) {
-            statement.execute("LISTEN " + ChangePublisherAdapter.POSITIONS_CHANNEL);
-            statement.execute("LISTEN " + ChangePublisherAdapter.ALERTS_CHANNEL);
+            statement.execute("LISTEN " + POSITIONS_CHANNEL);
+            statement.execute("LISTEN " + ALERTS_CHANNEL);
         }
         hub.requestResync();
         LOG.info("Change listener connected");
@@ -80,8 +81,8 @@ public class ChangeListener implements SmartLifecycle {
     }
 
     private void dispatch(PGNotification notification) {
-        var ids = List.of(notification.getParameter().split(ChangePublisherAdapter.SEPARATOR));
-        if (ChangePublisherAdapter.POSITIONS_CHANNEL.equals(notification.getName())) {
+        var ids = List.of(notification.getParameter().split(NOTIFY_ID_SEPARATOR));
+        if (POSITIONS_CHANNEL.equals(notification.getName())) {
             hub.positionsChanged(ids);
         } else {
             hub.alertsChanged(ids.stream().map(Long::valueOf).toList());

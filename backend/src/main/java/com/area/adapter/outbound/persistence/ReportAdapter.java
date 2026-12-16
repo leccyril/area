@@ -1,5 +1,7 @@
 package com.area.adapter.outbound.persistence;
 
+import static com.area.common.Constants.*;
+
 import com.area.core.entity.Page;
 import com.area.core.entity.Report;
 import com.area.core.entity.SourceType;
@@ -43,17 +45,6 @@ public class ReportAdapter implements ReportStore {
             "  AND coalesce(source_type, report_source_type(source)) = :sourceType\n";
     private static final String TRACK_ORDER = "ORDER BY observed_at, id";
 
-    private static final String REPORT_ID = "report_id";
-    private static final String OBSERVED_AT = "observed_at";
-    private static final String LAT = "lat";
-    private static final String LON = "lon";
-    private static final String SOURCE = "source";
-    private static final String SOURCE_TYPE = "source_type";
-    private static final String SOURCE_TYPE_PARAMETER = "sourceType";
-
-    private static final Instant MIN_INSTANT = Instant.parse("0001-01-01T00:00:00Z");
-    private static final Instant MAX_INSTANT = Instant.parse("9999-12-31T23:59:59Z");
-
     private final EntityManager entityManager;
 
     public ReportAdapter(EntityManager entityManager) {
@@ -85,12 +76,12 @@ public class ReportAdapter implements ReportStore {
         var bySourceType = filter.sourceType() != null;
         var sql = TRACK_SELECT + (bySourceType ? TRACK_SOURCE_TYPE : "") + TRACK_ORDER;
         NativeQuery<Tuple> query = entityManager.createNativeQuery(sql, Tuple.class).unwrap(NativeQuery.class);
-        query.addScalar(REPORT_ID, StandardBasicTypes.STRING)
-                .addScalar(OBSERVED_AT, StandardBasicTypes.INSTANT)
-                .addScalar(LAT, StandardBasicTypes.DOUBLE)
-                .addScalar(LON, StandardBasicTypes.DOUBLE)
-                .addScalar(SOURCE, StandardBasicTypes.STRING)
-                .addScalar(SOURCE_TYPE, StandardBasicTypes.STRING)
+        query.addScalar(REPORT_ID_COLUMN, StandardBasicTypes.STRING)
+                .addScalar(OBSERVED_AT_COLUMN, StandardBasicTypes.INSTANT)
+                .addScalar(LAT_COLUMN, StandardBasicTypes.DOUBLE)
+                .addScalar(LON_COLUMN, StandardBasicTypes.DOUBLE)
+                .addScalar(SOURCE_COLUMN, StandardBasicTypes.STRING)
+                .addScalar(SOURCE_TYPE_COLUMN, StandardBasicTypes.STRING)
                 .setParameter("assetId", assetId)
                 .setParameter("from", filter.from() == null ? MIN_INSTANT : filter.from())
                 .setParameter("to", filter.to() == null ? MAX_INSTANT : filter.to());
@@ -103,8 +94,8 @@ public class ReportAdapter implements ReportStore {
     }
 
     private static TrackPoint toTrackPoint(Tuple row) {
-        return new TrackPoint(row.get(REPORT_ID, String.class), row.get(OBSERVED_AT, Instant.class),
-                row.get(LAT, Double.class), row.get(LON, Double.class), row.get(SOURCE, String.class),
-                SourceType.valueOf(row.get(SOURCE_TYPE, String.class)));
+        return new TrackPoint(row.get(REPORT_ID_COLUMN, String.class), row.get(OBSERVED_AT_COLUMN, Instant.class),
+                row.get(LAT_COLUMN, Double.class), row.get(LON_COLUMN, Double.class),
+                row.get(SOURCE_COLUMN, String.class), SourceType.valueOf(row.get(SOURCE_TYPE_COLUMN, String.class)));
     }
 }

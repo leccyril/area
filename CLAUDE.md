@@ -68,6 +68,7 @@ Alert rule:
 
 ```
 backend/src/main/java/com/area/
+  common           `Constants`, the one place for shared and grouped constants; depends on the JDK only
   core/entity      domain classes, which are the Hibernate entities, and the alert state machine
   core/usecase     the use cases, and nothing else; transaction boundaries live here
   core/service     helpers the use cases share: line parsing, the zone catalogue
@@ -116,6 +117,9 @@ backend/src/main/java/com/area/
 
 - English everywhere. No comments on methods; a comment only where the reason is not visible in the code.
 - camelCase; constants in SCREAMING_SNAKE_CASE; no magic numbers or strings.
+- Constants live in `com.area.common.Constants`, grouped by topic, and are used through
+  `import static com.area.common.Constants.*`. A class keeps its own only for one or two local values, its SQL
+  statements, its logger, or a constant whose type is not from the JDK.
 - Local variables are declared with `var`, loops and try-with-resources included. The explicit type stays
   only where `var` would change it or cannot be used: a raw-typed query result (`List<String> stored`,
   `NativeQuery<Tuple> query`), a variable that starts as `null`, two variables in one `for`.

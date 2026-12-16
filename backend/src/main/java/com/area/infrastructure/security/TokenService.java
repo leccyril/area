@@ -1,5 +1,7 @@
 package com.area.infrastructure.security;
 
+import static com.area.common.Constants.*;
+
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import com.area.core.entity.Role;
 import com.area.core.entity.User;
@@ -10,7 +12,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
-import java.time.Instant;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -26,10 +27,6 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class TokenService {
-
-    public static final String ROLE_CLAIM = "role";
-    private static final int MIN_SECRET_BYTES = 32;
-    private static final String HMAC_ALGORITHM = "HmacSHA256";
 
     private final JwtEncoder encoder;
     private final JwtDecoder decoder;
@@ -72,8 +69,8 @@ public class TokenService {
             throw new IllegalStateException("JWT_SECRET_FILE is not set");
         }
         var secret = Files.readString(Path.of(file)).strip().getBytes(StandardCharsets.UTF_8);
-        if (secret.length < MIN_SECRET_BYTES) {
-            throw new IllegalStateException("The JWT secret must be at least " + MIN_SECRET_BYTES + " bytes");
+        if (secret.length < MIN_JWT_SECRET_BYTES) {
+            throw new IllegalStateException("The JWT secret must be at least " + MIN_JWT_SECRET_BYTES + " bytes");
         }
         return new SecretKeySpec(secret, HMAC_ALGORITHM);
     }

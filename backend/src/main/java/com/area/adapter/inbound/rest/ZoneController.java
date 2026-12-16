@@ -1,8 +1,8 @@
 package com.area.adapter.inbound.rest;
 
+import static com.area.common.Constants.*;
+
 import com.area.adapter.inbound.rest.contract.AssetPageDto;
-import com.area.core.entity.AssetPosition;
-import com.area.core.entity.Page;
 import com.area.core.entity.Polygon;
 import com.area.core.entity.Zone;
 import com.area.core.service.ZoneCatalog;
@@ -16,9 +16,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 public class ZoneController {
-
-    private static final int DEFAULT_ASSETS = 1000;
-    private static final int MAX_ASSETS = 5000;
 
     private final ZoneCatalog zones;
     private final AssetQuery assets;

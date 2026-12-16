@@ -1,5 +1,7 @@
 package com.area.adapter.inbound.rest;
 
+import static com.area.common.Constants.*;
+
 import com.area.adapter.inbound.rest.contract.AlertDto;
 import com.area.adapter.inbound.rest.contract.AlertPageDto;
 import com.area.adapter.inbound.rest.contract.AuditPageDto;
@@ -25,10 +27,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/alerts")
 public class AlertController {
-
-    private static final int DEFAULT_ALERTS = 100;
-    private static final int MAX_ALERTS = 500;
-    private static final String CURSOR_PREFIX = "after:";
 
     private final AlertQuery queries;
     private final AlertCommand commands;
@@ -97,7 +95,7 @@ public class AlertController {
 
     private static String encodeCursor(long afterAlertId) {
         return Base64.getUrlEncoder().withoutPadding()
-                .encodeToString((CURSOR_PREFIX + afterAlertId).getBytes(StandardCharsets.UTF_8));
+                .encodeToString((ALERT_CURSOR_PREFIX + afterAlertId).getBytes(StandardCharsets.UTF_8));
     }
 
     private static long decodeCursor(String cursor) {
@@ -106,8 +104,8 @@ public class AlertController {
         }
         try {
             var decoded = new String(Base64.getUrlDecoder().decode(cursor), StandardCharsets.UTF_8);
-            if (decoded.startsWith(CURSOR_PREFIX)) {
-                return Long.parseLong(decoded.substring(CURSOR_PREFIX.length()));
+            if (decoded.startsWith(ALERT_CURSOR_PREFIX)) {
+                return Long.parseLong(decoded.substring(ALERT_CURSOR_PREFIX.length()));
             }
         } catch (IllegalArgumentException e) {
             throw invalidCursor();

@@ -40,6 +40,7 @@ The backend follows a ports-and-adapters layout: `core/entity` (domain classes m
 `core/usecase` (the use cases, transaction boundaries), `core/service` (parsing, zone catalogue), `core/port`,
 `adapter/inbound` (REST, SSE),
 `adapter/outbound` (adapters over Spring Data repositories, native queries for the rule statements, NOTIFY), `infrastructure` (security, configuration, migration commands).
+The constants are grouped in `common/Constants`.
 
 **A report, from request to browser.** `IngestController` reads the body and `NdjsonReader` judges each line
 on its own, without the database. `IngestBatch` then runs one transaction per batch: insert the new

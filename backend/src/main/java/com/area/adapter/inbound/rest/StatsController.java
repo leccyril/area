@@ -1,5 +1,7 @@
 package com.area.adapter.inbound.rest;
 
+import static com.area.common.Constants.*;
+
 import com.area.adapter.inbound.rest.contract.StatsDto;
 import com.area.core.entity.RejectedLine;
 import com.area.core.usecase.StatsQuery;
@@ -10,9 +12,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 public class StatsController {
-
-    private static final int DEFAULT_REJECTIONS = 100;
-    private static final int MAX_REJECTIONS = 500;
 
     private final StatsQuery stats;
 

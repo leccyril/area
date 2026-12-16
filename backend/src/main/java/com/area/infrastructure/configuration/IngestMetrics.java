@@ -1,5 +1,7 @@
 package com.area.infrastructure.configuration;
 
+import static com.area.common.Constants.*;
+
 import com.area.core.entity.BatchResult;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -15,9 +17,6 @@ import org.springframework.stereotype.Component;
 public class IngestMetrics {
 
     private static final Logger LOG = LoggerFactory.getLogger(IngestMetrics.class);
-    private static final String LINES = "area.ingest.lines";
-    private static final String OUTCOME = "outcome";
-    private static final long SUMMARY_PERIOD_SECONDS = 10;
 
     private final Counter accepted;
     private final Counter duplicates;
@@ -29,9 +28,9 @@ public class IngestMetrics {
     private final AtomicLong failuresSinceSummary = new AtomicLong();
 
     public IngestMetrics(MeterRegistry registry) {
-        this.accepted = registry.counter(LINES, OUTCOME, "accepted");
-        this.duplicates = registry.counter(LINES, OUTCOME, "duplicate");
-        this.rejected = registry.counter(LINES, OUTCOME, "rejected");
+        this.accepted = registry.counter(LINES_METRIC, OUTCOME_TAG, "accepted");
+        this.duplicates = registry.counter(LINES_METRIC, OUTCOME_TAG, "duplicate");
+        this.rejected = registry.counter(LINES_METRIC, OUTCOME_TAG, "rejected");
         this.failures = registry.counter("area.ingest.failures");
         this.batches = registry.timer("area.ingest.batch");
     }

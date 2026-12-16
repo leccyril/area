@@ -1,11 +1,10 @@
 package com.area.infrastructure.migration;
 
+import static com.area.common.Constants.*;
+
 import java.sql.Connection;
 import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.Map;
 
 public final class BackfillCommand {
@@ -22,18 +21,16 @@ public final class BackfillCommand {
             )
             SELECT count(*), max(id) FROM updated
             """;
-    private static final int DEFAULT_BATCH_SIZE = 5000;
-    private static final long DEFAULT_MIN_PAUSE_MILLIS = 100;
-    private static final long LOG_EVERY_ROWS = 100_000;
-    private static final long NANOS_PER_MILLI = 1_000_000;
 
     private BackfillCommand() {
     }
 
     public static void run(Map<String, String> environment) throws SQLException, InterruptedException {
         var settings = new Settings(environment);
-        var batchSize = Integer.parseInt(settings.optional("BACKFILL_BATCH_SIZE", String.valueOf(DEFAULT_BATCH_SIZE)));
-        var minPause = Long.parseLong(settings.optional("BACKFILL_MIN_PAUSE_MS", String.valueOf(DEFAULT_MIN_PAUSE_MILLIS)));
+        var batchSize = Integer.parseInt(
+                settings.optional("BACKFILL_BATCH_SIZE", String.valueOf(DEFAULT_BACKFILL_BATCH_SIZE)));
+        var minPause = Long.parseLong(
+                settings.optional("BACKFILL_MIN_PAUSE_MS", String.valueOf(DEFAULT_BACKFILL_PAUSE_MILLIS)));
         try (var connection = DriverManager.getConnection(settings.required("DB_URL"),
                 settings.required("DB_OWNER_USER"), settings.required("DB_OWNER_PASSWORD"))) {
             try (var statement = connection.createStatement()) {
@@ -48,7 +45,7 @@ public final class BackfillCommand {
     private static long backfill(Connection connection, int batchSize, long minPause)
             throws SQLException, InterruptedException {
         var total = 0L;
-        var nextLog = LOG_EVERY_ROWS;
+        var nextLog = BACKFILL_LOG_EVERY_ROWS;
         var lastId = "";
         while (lastId != null) {
             var started = System.nanoTime();
@@ -57,7 +54,7 @@ public final class BackfillCommand {
             lastId = batch.rows() == 0 ? null : batch.lastId();
             if (total >= nextLog) {
                 System.out.println("{\"message\":\"backfill progress\",\"rowsUpdated\":" + total + "}");
-                nextLog += LOG_EVERY_ROWS;
+                nextLog += BACKFILL_LOG_EVERY_ROWS;
             }
             var workMillis = (System.nanoTime() - started) / NANOS_PER_MILLI;
             Thread.sleep(Math.max(minPause, workMillis));

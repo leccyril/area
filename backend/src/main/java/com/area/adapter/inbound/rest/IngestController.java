@@ -1,18 +1,16 @@
 package com.area.adapter.inbound.rest;
 
+import static com.area.common.Constants.*;
+
 import com.area.adapter.inbound.rest.contract.BatchResultDto;
-import com.area.core.entity.BatchResult;
 import com.area.core.entity.DomainException;
 import com.area.core.entity.ErrorCode;
-import com.area.core.entity.ParsedLine;
 import com.area.core.service.NdjsonReader;
 import com.area.core.usecase.IngestBatch;
 import com.area.infrastructure.configuration.IngestMetrics;
 import com.area.infrastructure.configuration.RequestIdFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
-import java.io.InputStream;
-import java.util.List;
 import org.springframework.http.InvalidMediaTypeException;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,8 +20,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class IngestController {
 
     private static final MediaType NDJSON = MediaType.parseMediaType("application/x-ndjson");
-    private static final int MAX_BODY_BYTES = 5 * 1024 * 1024;
-    private static final int MAX_LINES = 1000;
 
     private final NdjsonReader reader;
     private final IngestBatch ingest;

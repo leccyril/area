@@ -1,5 +1,7 @@
 package com.area.core.service;
 
+import static com.area.common.Constants.*;
+
 import com.area.core.entity.ParsedLine;
 import com.area.core.entity.RejectionCode;
 import com.area.core.entity.Report;
@@ -13,21 +15,8 @@ import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
-import java.util.List;
-import java.util.Optional;
-import java.util.regex.Pattern;
 
 public class ReportLineParser {
-
-    private static final List<String> REQUIRED_FIELDS = List.of("reportId", "assetId", "observedAt", "lat", "lon");
-    private static final Pattern ASSET_ID = Pattern.compile("^[A-Z0-9][A-Z0-9-]{2,31}$");
-    private static final int MAX_REPORT_ID_LENGTH = 64;
-    private static final int MAX_OPTIONAL_TEXT_LENGTH = 64;
-    private static final int MAX_STORED_RAW_LENGTH = 2000;
-    private static final int MIN_YEAR = 1;
-    private static final int MAX_YEAR = 9999;
-    private static final double MAX_LAT = 90.0;
-    private static final double MAX_LON = 180.0;
 
     private final ObjectMapper mapper = new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
 
@@ -40,14 +29,14 @@ public class ReportLineParser {
         if (missing.isPresent()) {
             return rejected(line, RejectionCode.MISSING_FIELD, missing.get() + " is required", raw);
         }
-        if (!isCoordinate(node.get("lat"), MAX_LAT) || !isCoordinate(node.get("lon"), MAX_LON)) {
+        if (!isCoordinate(node.get(LAT_FIELD), MAX_LAT) || !isCoordinate(node.get(LON_FIELD), MAX_LON)) {
             return rejected(line, RejectionCode.INVALID_COORDINATE, "lat or lon is not a number in range", raw);
         }
-        var observedAt = readInstant(node.get("observedAt"));
+        var observedAt = readInstant(node.get(OBSERVED_AT_FIELD));
         if (observedAt == null) {
             return rejected(line, RejectionCode.INVALID_TIMESTAMP, "observedAt is not an ISO-8601 instant", raw);
         }
-        if (!isValidAssetId(node.get("assetId")) || !isValidReportId(node.get("reportId"))) {
+        if (!isValidAssetId(node.get(ASSET_ID_FIELD)) || !isValidReportId(node.get(REPORT_ID_FIELD))) {
             return rejected(line, RejectionCode.INVALID_FIELD, "assetId or reportId breaks its rule", raw);
         }
         return new ParsedLine.Valid(line, toReport(node, observedAt));
@@ -93,7 +82,7 @@ public class ReportLineParser {
     }
 
     private static boolean isValidAssetId(JsonNode value) {
-        return value.isTextual() && ASSET_ID.matcher(value.textValue()).matches();
+        return value.isTextual() && ASSET_ID_PATTERN.matcher(value.textValue()).matches();
     }
 
     private static boolean isValidReportId(JsonNode value) {
@@ -108,15 +97,15 @@ public class ReportLineParser {
 
     private static Report toReport(JsonNode node, Instant observedAt) {
         return new Report(
-                node.get("reportId").textValue(),
-                node.get("assetId").textValue(),
+                node.get(REPORT_ID_FIELD).textValue(),
+                node.get(ASSET_ID_FIELD).textValue(),
                 observedAt,
-                node.get("lat").doubleValue(),
-                node.get("lon").doubleValue(),
-                optionalText(node.get("kind")),
-                optionalNumber(node.get("speedKn")),
-                optionalNumber(node.get("headingDeg")),
-                optionalText(node.get("source")));
+                node.get(LAT_FIELD).doubleValue(),
+                node.get(LON_FIELD).doubleValue(),
+                optionalText(node.get(KIND_FIELD)),
+                optionalNumber(node.get(SPEED_KN_FIELD)),
+                optionalNumber(node.get(HEADING_DEG_FIELD)),
+                optionalText(node.get(SOURCE_FIELD)));
     }
 
     private static String optionalText(JsonNode value) {

@@ -1,15 +1,14 @@
 package com.area.adapter.inbound.rest;
 
+import static com.area.common.Constants.*;
+
 import com.area.adapter.inbound.rest.contract.AssetPageDto;
 import com.area.adapter.inbound.rest.contract.AssetPositionDto;
 import com.area.adapter.inbound.rest.contract.TrackPageDto;
-import com.area.core.entity.AssetPosition;
 import com.area.core.entity.BoundingBox;
 import com.area.core.entity.DomainException;
 import com.area.core.entity.ErrorCode;
-import com.area.core.entity.Page;
 import com.area.core.entity.SourceType;
-import com.area.core.entity.TrackPoint;
 import com.area.core.port.ReportStore;
 import com.area.core.usecase.AssetQuery;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,14 +18,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 public class AssetController {
-
-    private static final int DEFAULT_ASSETS = 1000;
-    private static final int MAX_ASSETS = 5000;
-    private static final int DEFAULT_TRACK = 500;
-    private static final int MAX_TRACK = 5000;
-    private static final int BBOX_PARTS = 4;
-    private static final double MAX_LAT = 90.0;
-    private static final double MAX_LON = 180.0;
 
     private final AssetQuery assets;
 

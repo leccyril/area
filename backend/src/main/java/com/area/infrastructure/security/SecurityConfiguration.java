@@ -1,5 +1,7 @@
 package com.area.infrastructure.security;
 
+import static com.area.common.Constants.*;
+
 import com.area.core.entity.ErrorCode;
 import com.area.core.entity.Role;
 import java.util.List;
@@ -53,7 +55,7 @@ public class SecurityConfiguration {
     private static JwtAuthenticationConverter roleConverter() {
         var converter = new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter(jwt ->
-                List.of(new SimpleGrantedAuthority(ROLE_PREFIX + jwt.getClaimAsString(TokenService.ROLE_CLAIM))));
+                List.of(new SimpleGrantedAuthority(ROLE_PREFIX + jwt.getClaimAsString(ROLE_CLAIM))));
         return converter;
     }
 }

@@ -1,5 +1,7 @@
 package com.area.core.entity;
 
+import static com.area.common.Constants.*;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -16,10 +18,6 @@ import org.hibernate.type.SqlTypes;
 @Entity
 @Immutable
 public class Zone {
-
-    private static final String MULTI_POLYGON = "MultiPolygon";
-    private static final String TYPE = "type";
-    private static final String COORDINATES = "coordinates";
 
     @Id
     private String id;
@@ -40,9 +38,9 @@ public class Zone {
 
     @PostLoad
     void readGeometry() {
-        var coordinates = geometry.get(COORDINATES);
+        var coordinates = geometry.get(GEOJSON_COORDINATES);
         var parts = new ArrayList<Polygon>();
-        if (MULTI_POLYGON.equals(geometry.get(TYPE).asText())) {
+        if (GEOJSON_MULTI_POLYGON.equals(geometry.get(GEOJSON_TYPE).asText())) {
             coordinates.forEach(polygon -> parts.add(readPolygon(polygon)));
         } else {
             parts.add(readPolygon(coordinates));
